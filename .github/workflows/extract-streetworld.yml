@@ -1,0 +1,34 @@
+
+name: Extract Streetworld
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Streetworld
+        run: |
+          test -f streetworld-v0.5.0-github-ready.zip
+          unzip -o streetworld-v0.5.0-github-ready.zip -d .
+          rm streetworld-v0.5.0-github-ready.zip
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add streetworld
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Add Streetworld v0.5.0 source"
+            git push
+          fi
