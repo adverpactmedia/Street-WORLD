@@ -1,0 +1,51 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#c{width:100%;height:100%;display:block;touch-action:none}
+#tint,#flash,#vignette{position:fixed;inset:0;pointer-events:none}
+#tint{mix-blend-mode:multiply}
+#flash{background:#ffd37a;opacity:0}
+#vignette{box-shadow:inset 0 0 120px 40px rgba(200,0,0,0);transition:box-shadow .3s}
+#vignette.hurt{box-shadow:inset 0 0 120px 40px rgba(200,0,0,.7)}
+#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;text-shadow:0 0 4px #000;pointer-events:none}
+#crosshair.hit{color:#f33;font-size:34px}
+#hudL{position:fixed;top:10px;left:12px;font-size:14px;text-shadow:0 0 4px #000;min-width:170px}
+.bar{height:10px;background:#0008;border-radius:5px;margin-bottom:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#e33;width:100%}.bar.arm i{background:#39f;width:0}
+#stars{color:#fc0}
+#mission{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#000b;padding:7px 12px;border-radius:8px;font-size:13px;max-width:44vw;text-align:center;z-index:5}#mission-source{position:fixed;top:48px;left:50%;transform:translateX(-50%);max-width:44vw;text-align:center;font:11px system-ui;color:#ddd;background:#0008;padding:3px 8px;border-radius:6px;z-index:5}#mission-source a{color:#9bd8ff;text-decoration:none}#mission-source a:hover{text-decoration:underline}
+#mini{position:fixed;top:10px;right:10px;width:130px;height:130px;border-radius:50%;border:2px solid #fff6;background:#0007}
+#feed{position:fixed;top:150px;right:10px;font-size:12px;text-align:right;text-shadow:0 0 3px #000}
+#msg{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:#000b;padding:12px 18px;border-radius:10px;text-align:center;max-width:80%}
+.hide{display:none}
+#attr{position:fixed;bottom:4px;left:8px;font-size:11px;opacity:.85;text-shadow:0 0 3px #000}#attr a{color:#9cf}
+#help{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.7;text-shadow:0 0 4px #000;white-space:nowrap}
+#gchat{position:fixed;left:12px;bottom:44px;width:min(320px,60vw);font-size:13px;text-shadow:0 0 3px #000}
+#glog p{margin:2px 0}#ginput{width:100%;box-sizing:border-box;padding:5px;border-radius:6px;border:0}
+#dash{position:fixed;bottom:0;left:0;right:0;height:90px;background:linear-gradient(transparent,#000d);text-align:center;font-size:26px;padding-top:50px;pointer-events:none;box-sizing:border-box}
+#wasted{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;font-size:72px;color:#c22;font-weight:900;letter-spacing:6px}
+#wasted[hidden],#dash[hidden],#shop[hidden],#chat[hidden],#touch[hidden],#facebox[hidden],#ginput[hidden]{display:none}
+#chat{position:fixed;right:12px;bottom:44px;width:min(340px,90vw);background:#000c;border-radius:10px;padding:10px}
+#chatname{font-weight:700;margin-bottom:6px}#chatlog{max-height:180px;overflow:auto;font-size:14px;margin-bottom:8px}#chatlog p{margin:4px 0}
+#chatform{display:flex;gap:6px}#chatinput{flex:1;padding:6px;border-radius:6px;border:0}
+#shop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#000d;padding:14px 18px;border-radius:12px;min-width:min(340px,90vw)}
+#shop h3{margin:0 0 8px}.item{display:flex;justify-content:space-between;align-items:center;padding:4px 0;gap:10px}
+button{padding:7px 12px;border-radius:8px;border:0;background:#f5a623;color:#000;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
+#touch{position:fixed;right:10px;bottom:30px;display:grid;grid-template-columns:repeat(3,56px);gap:8px}
+#touch button{height:56px;font-size:20px;opacity:.8}
+#title{position:fixed;inset:0;background:radial-gradient(#223,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:10}
+#title h1{font-size:44px;margin:0;letter-spacing:6px}#title input[type=text],#pname{padding:10px;border-radius:8px;border:0;font-size:16px;text-align:center}
+#title .small{font-size:12px;opacity:.75}#title a{color:#9cf}#facebox{display:flex;flex-direction:column;gap:6px;font-size:12px;background:#0006;padding:10px;border-radius:8px}
+#title[hidden]{display:none}
+
+#mapopen{position:fixed;right:12px;top:150px;z-index:4;background:#101b2b;color:#fff;border:1px solid #8ab8df;padding:9px 12px}
+#worldmap{position:fixed;inset:0;z-index:30;background:#07111d}
+#worldmap[hidden]{display:none}
+.worldmap-canvas{position:absolute;inset:0}
+.worldmap-close{position:absolute;right:14px;top:14px;z-index:1000;background:#101b2b;color:#fff;border:1px solid #8ab8df}
+.worldmap-legend{position:absolute;left:12px;bottom:24px;z-index:1000;background:#07111dee;color:#fff;padding:10px 12px;border-radius:8px;font:12px/1.6 system-ui;box-shadow:0 2px 12px #0008}
+.worldmap-legend small{opacity:.8}
+#dash{z-index:2}
+@media(max-width:600px){#mapopen{top:150px;right:8px;font-size:11px}#help{white-space:normal;width:90%;text-align:center;bottom:8px}}
+
+/* On-screen steering and driving controls */
+#touch button{touch-action:none;user-select:none;-webkit-user-select:none}
+#dash{font-variant-numeric:tabular-nums}

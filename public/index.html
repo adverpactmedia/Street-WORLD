@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Streetworld</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tint"></div><div id="flash"></div><div id="vignette"></div>
+<div id="crosshair">+</div>
+<div id="hudL">
+  <div class="bar"><i id="hpbar"></i></div><div class="bar arm"><i id="armbar"></i></div>
+  <div>$<span id="money">0</span> &nbsp; <span id="stars"></span></div>
+  <div><span id="weapon"></span> <span id="ammo"></span></div>
+  <div id="where"></div>
+  <div id="online"></div>
+</div>
+<div id="mission"></div><div id="mission-source" aria-live="polite"></div>
+<canvas id="mini" width="160" height="160"></canvas>
+<div id="feed"></div>
+<div id="msg" class="hide"></div>
+<div id="attr"></div>
+<div id="help">WASD move/steer · Shift run · F take/exit any visible car · driving faster than walking · M map · R reload · 1/2/3 weapons · E interact · H horn · Q move block · Enter chat</div>
+<div id="gchat"><div id="glog"></div><input id="ginput" maxlength="160" placeholder="Chat to everyone…" hidden></div>
+<div id="dash" hidden><span id="kmh">0</span> km/h <span id="vehiclelabel"></span></div>
+<button id="mapopen" type="button" hidden>WORLD MAP [M]</button>
+<div id="worldmap" hidden aria-label="World map"></div>
+<div id="wasted" hidden>WASTED</div>
+<div id="chat" hidden><div id="chatname"></div><div id="chatlog"></div>
+  <form id="chatform"><input id="chatinput" autocomplete="off" placeholder="Say something…"><button>Send</button></form></div>
+<div id="shop" hidden><h3>Local Market</h3><div id="shopitems"></div><button id="shopclose">Close (Esc)</button></div>
+<div id="touch" hidden>
+  <button data-k="fwd">▲</button><button data-k="left">◀</button><button data-k="right">▶</button>
+  <button data-k="back">▼</button><button data-k="shoot">🔫</button><button data-k="car">🚗</button>
+  <button data-k="talk">💬</button><button data-k="reload">R</button>
+</div>
+<div id="title">
+  <h1>STREETWORLD</h1>
+  <p id="tsub">Starting at Tim Hortons, 479 George St, Sydney NS</p>
+  <input id="pname" maxlength="16" placeholder="Your name">
+  <button id="play" disabled>Loading street photos…</button>
+  <p class="small">3D streets and buildings: © OpenStreetMap contributors. Characters are fictional game NPCs.<br>
+  <a href="#" id="faceLink">Put your own face on a friendly NPC</a></p>
+  <div id="facebox" hidden>
+    <input type="file" id="facefile" accept="image/png,image/jpeg,image/webp">
+    <label><input type="checkbox" id="c1"> This is my own face</label>
+    <label><input type="checkbox" id="c2"> I am 18+ and allow it to be shown on a friendly NPC</label>
+    <button id="facesend">Submit for review</button> <span id="facemsg"></span>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

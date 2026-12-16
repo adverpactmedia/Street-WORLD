@@ -1,0 +1,23 @@
+{
+  "name": "streetworld",
+  "version": "0.6.0",
+  "description": "Continuous geospatial 3D open-world crime sandbox prototype with drivable vehicles, missions and lightweight multiplayer",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node tools/setup.mjs",
+    "doctor": "node tools/setup.mjs --doctor",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node tools/smoke-test.mjs",
+    "start:prod": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streetworld admin</title>
+<style>body{font-family:system-ui;margin:20px;background:#111;color:#eee}img{width:90px;height:90px;object-fit:cover;border-radius:8px}
+.r{display:flex;gap:12px;align-items:center;margin:8px 0}button{padding:6px 10px;margin-right:6px}</style>
+<h2>Face submissions</h2>
+<input id="k" type="password" placeholder="ADMIN_KEY"> <button onclick="load()">Load</button>
+<p>Approve only clear, real, adult faces that the person seems to have consented to. Reject anything else.</p>
+<div id="list"></div>
+<script>
+const H=()=>({'x-admin-key':document.getElementById('k').value,'content-type':'application/json'});
+async function load(){
+  const r=await fetch('/api/admin/faces',{headers:H()}); const l=document.getElementById('list');
+  if(!r.ok){l.textContent='Wrong key';return}
+  const {faces}=await r.json(); l.innerHTML='';
+  for(const f of faces){
+    const d=document.createElement('div');d.className='r';
+    const im=document.createElement('img');fetch('/api/admin/faces/'+f.id+'/img',{headers:H()}).then(r=>{if(!r.ok)throw Error('image unavailable');return r.blob()}).then(blob=>{im.src=URL.createObjectURL(blob)}).catch(()=>{im.alt='Image unavailable'});
+    const t=document.createElement('span');t.textContent=`${f.name} — ${f.status}`;
+    d.append(im,t);
+    for(const [a,label] of [['approve','Approve'],['reject','Remove']]){
+      if(a==='approve'&&f.status==='approved')continue;
+      const b=document.createElement('button');b.textContent=label;
+      b.onclick=async()=>{await fetch('/api/admin/faces/'+f.id,{method:'POST',headers:H(),body:JSON.stringify({action:a})});load()};
+      d.append(b);
+    }
+    l.append(d);
+  }
+}
+</script>

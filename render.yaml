@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: streetworld
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAPILLARY_TOKEN
+        sync: false
+      - key: DATA_DIR
+        value: /app/data
+      - key: TRUST_PROXY
+        value: "1"
