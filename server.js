@@ -39,6 +39,8 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.static(path.join(__dirname, 'public'), { etag: true, maxAge: '1h' }));
+// Read-only access to committed field-research evidence (photos and manifests).
+app.use('/research', express.static(path.join(__dirname, 'research'), { etag: true, maxAge: '1h', fallthrough: false }));
 app.use('/faces-approved', express.static(path.join(DATA_DIR, 'faces_ok')));
 
 // ---------- helpers ----------
