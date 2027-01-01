@@ -3,6 +3,7 @@ import { rad, toLocal, offsetBy, distM, bearing, angDiff, cellKey } from './geo.
 import { sfx } from './audio.js';
 import { WorldMap } from './worldmap.js';
 import { World3D } from './world3d.js';
+import { createRenderPipeline } from './render-pipeline.js';
 
 const $ = (id) => document.getElementById(id);
 const CFG = { PANO_YAW: 0, MAX_VIS: 45, FLAT_HFOV: 90, WALK_SPEED: 2.8, RUN_SPEED: 4.6, DRIVE_SPEED: 22, STEER_RATE: 105, VEHICLE_INTERACT_RANGE: 45 };
@@ -32,13 +33,8 @@ setInterval(save, 10000);
 
 // ---------- three.js ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x91a9b4);
-scene.fog = new THREE.Fog(0x91a9b4, 170, 520);
-scene.add(new THREE.HemisphereLight(0xe6f0ff, 0x56604a, 2.0));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-80, 120, 50); scene.add(sun);
+const renderPipeline = createRenderPipeline(canvas);
+const { renderer, scene, sun } = renderPipeline;
 const world3d = new World3D(scene);
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 200);
 camera.rotation.order = 'YXZ'; camera.position.y = -0.6;
@@ -655,6 +651,7 @@ function loop(t) {
     sfx.siren(P.wanted > 0, t / 1000);
     miniT += dt; if (miniT > 0.1) { miniT = 0; drawMini(); hud(); }
   }
+  renderPipeline.update(P.lat, P.lon, t / 1000, new Date());
   renderer.render(scene, camera);
 }
 let mouseDown = false;
