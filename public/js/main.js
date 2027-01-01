@@ -392,7 +392,7 @@ function updateMissionSource() {
   const el = $('mission-source'); if (!el) return; el.replaceChildren();
   if (M.cur?.source) {
     const a = document.createElement('a'); a.href = M.cur.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.textContent = `Story inspiration: ${M.cur.title} · ${M.cur.sourceLabel}`; el.append(a);
+    a.textContent = 'Mission background · ' + M.cur.title; el.append(a);
   }
 }
 function checkMission() {
@@ -579,7 +579,7 @@ async function hop() {
 const tmap = { fwd: 'fwd', back: 'back', left: 'left', right: 'right' };
 document.querySelectorAll('#touch button').forEach((b) => {
   const k = b.dataset.k;
-  const down = (e) => { e.preventDefault(); if (k === 'fwd' || k === 'back' || k === 'left' || k === 'right') touchKeys[k] = true; else if (k === 'shoot') shoot(); else if (k === 'talk') interact(); else if (k === 'reload') reload(); else if (k === 'car') toggleCar(); };
+  const down = (e) => { e.preventDefault(); if (k === 'fwd' || k === 'back' || k === 'left' || k === 'right' || k === 'sprint') touchKeys[k] = true; else if (k === 'shoot') shoot(); else if (k === 'talk' || k === 'interact') interact(); else if (k === 'reload') reload(); else if (k === 'car') toggleCar(); else if (k === 'map') worldMap?.open(); };
   const up = (e) => { e.preventDefault(); touchKeys[k] = false; };
   b.addEventListener('touchstart', down, { passive: false }); b.addEventListener('touchend', up, { passive: false });
 });
@@ -630,7 +630,7 @@ function loop(t) {
     if (steering) P.heading = (P.heading + steering * (P.car ? CFG.STEER_RATE : 125) * dt + 360) % 360;
     const active = started && !P.dead && !shopOpen && !chatNpc && !gchatOpen;
     if (active && (fwd || back)) {
-      const speed = P.car ? CFG.DRIVE_SPEED : (keys.ShiftLeft || keys.ShiftRight ? CFG.RUN_SPEED : CFG.WALK_SPEED);
+      const speed = P.car ? CFG.DRIVE_SPEED : (keys.ShiftLeft || keys.ShiftRight || touchKeys.sprint ? CFG.RUN_SPEED : CFG.WALK_SPEED);
       currentMoveSpeed = speed * (back ? -1 : 1);
       const next = offsetBy(P.lat, P.lon, back ? (P.heading + 180) % 360 : P.heading, speed * dt);
       const radius = P.car ? 1.25 : 0.35;
