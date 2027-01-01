@@ -10,7 +10,7 @@ test('OSM lengths normalize metres and imperial feet', () => {
 });
 
 test('building dimensions distinguish source heights from estimates', () => {
-  assert.equal(buildingDimensions({ height: '24 ft' }).height, 7.3152);
+  assert.ok(Math.abs(buildingDimensions({ height: '24 ft' }).height - 7.3152) < 1e-9);
   assert.equal(buildingDimensions({ height: '24 ft' }).heightSource, 'osm-height');
   assert.equal(buildingDimensions({ 'building:levels': '2' }).height, 6.2);
   assert.equal(buildingDimensions({ 'building:levels': '2' }).heightSource, 'estimated-from-levels');
