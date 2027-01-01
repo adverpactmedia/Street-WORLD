@@ -49,3 +49,13 @@ button{padding:7px 12px;border-radius:8px;border:0;background:#f5a623;color:#000
 /* On-screen steering and driving controls */
 #touch button{touch-action:none;user-select:none;-webkit-user-select:none}
 #dash{font-variant-numeric:tabular-nums}
+
+#mission-source{display:none}
+#touch{left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+#touch[hidden]{display:none}.touch-pad,.touch-actions{display:grid;gap:7px;pointer-events:auto}.touch-pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}
+.touch-pad button{height:54px;width:54px;border-radius:18px;background:#101b2bdc;color:#fff;border:1px solid #ffffff55;font-size:21px;backdrop-filter:blur(8px)}
+.touch-pad button[data-k=fwd]{grid-column:2;grid-row:1}.touch-pad button[data-k=left]{grid-column:1;grid-row:2}.touch-pad button[data-k=right]{grid-column:3;grid-row:2}.touch-pad button[data-k=back]{grid-column:2;grid-row:2}
+.touch-actions{grid-template-columns:repeat(2,minmax(58px,72px));grid-template-rows:repeat(3,48px)}.touch-actions button{height:48px;padding:4px;border-radius:14px;background:#101b2bdc;color:#fff;border:1px solid #ffffff55;font-size:11px;backdrop-filter:blur(8px)}
+#touch button:active{background:#d48b22;color:#111;transform:scale(.96)}
+@media(min-width:700px){#touch{max-width:720px;left:50%;transform:translateX(-50%)}}
+@media(max-width:600px){#mission{top:8px;max-width:54vw;font-size:11px;left:8px;transform:none}#mini{width:96px;height:96px}#hudL{top:110px;left:8px;font-size:12px;min-width:125px}#feed{top:215px}#attr{display:none}#help{display:none}#mapopen{top:114px;right:8px}}
