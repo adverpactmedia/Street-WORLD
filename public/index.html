@@ -34,14 +34,13 @@
 <div id="chat" hidden><div id="chatname"></div><div id="chatlog"></div>
   <form id="chatform"><input id="chatinput" autocomplete="off" placeholder="Say something…"><button>Send</button></form></div>
 <div id="shop" hidden><h3>Local Market</h3><div id="shopitems"></div><button id="shopclose">Close (Esc)</button></div>
-<div id="touch" hidden>
-  <button data-k="fwd">▲</button><button data-k="left">◀</button><button data-k="right">▶</button>
-  <button data-k="back">▼</button><button data-k="shoot">🔫</button><button data-k="car">🚗</button>
-  <button data-k="talk">💬</button><button data-k="reload">R</button>
+<div id="touch" hidden aria-label="Touch controls">
+  <div class="touch-pad"><button data-k="fwd" aria-label="Move forward">▲</button><button data-k="left" aria-label="Turn left">◀</button><button data-k="right" aria-label="Turn right">▶</button><button data-k="back" aria-label="Move backward">▼</button></div>
+  <div class="touch-actions"><button data-k="sprint">RUN</button><button data-k="interact">USE</button><button data-k="car">CAR</button><button data-k="shoot">FIRE</button><button data-k="reload">RELOAD</button><button data-k="map">MAP</button></div>
 </div>
 <div id="title">
   <h1>STREETWORLD</h1>
-  <p id="tsub">Starting at Tim Hortons, 479 George St, Sydney NS</p>
+  <p id="tsub">Starting in Whitney Pier, Sydney NS</p>
   <input id="pname" maxlength="16" placeholder="Your name">
   <button id="play" disabled>Loading street photos…</button>
   <p class="small">3D streets and buildings: © OpenStreetMap contributors. Characters are fictional game NPCs.<br>
