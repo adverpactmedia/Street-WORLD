@@ -14,9 +14,9 @@ const MAPILLARY_TOKEN = env.MAPILLARY_TOKEN || '';
 const ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_MODEL = env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 const START = {
-  lat: parseFloat(env.START_LAT || '46.1375'),
-  lon: parseFloat(env.START_LON || '-60.1903'),
-  name: env.START_NAME || 'Downtown Sydney, Nova Scotia',
+  lat: parseFloat(env.START_LAT || '46.15985'),
+  lon: parseFloat(env.START_LON || '-60.18466'),
+  name: env.START_NAME || 'Whitney Pier, Sydney, Nova Scotia',
 };
 const ADMIN_KEY = env.ADMIN_KEY || '';
 const DATA_DIR = path.resolve(env.DATA_DIR || path.join(__dirname, 'data'));
