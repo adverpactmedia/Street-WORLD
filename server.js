@@ -104,9 +104,9 @@ app.get('/api/roads', async (req, res) => {
       if (way.type !== 'way' || !Array.isArray(way.geometry)) continue;
       const geometry = way.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
       if (way.tags?.highway && geometry.length >= 2 && roads.length < 1800) {
-        roads.push({ highway: way.tags.highway, geometry });
+        roads.push({ id: way.id, highway: way.tags.highway, tags: way.tags || {}, geometry });
       } else if (way.tags?.building && geometry.length >= 4 && buildings.length < 1200) {
-        buildings.push({ levels: way.tags['building:levels'], height: way.tags.height, geometry });
+        buildings.push({ id: way.id, building: way.tags.building, name: way.tags.name || '', levels: way.tags['building:levels'] || null, height: way.tags.height || null, roofShape: way.tags['roof:shape'] || null, material: way.tags.material || null, tags: way.tags || {}, geometry });
       }
     }
     const data = { roads, buildings, source: '© OpenStreetMap contributors', fetchedAt: Date.now() };
