@@ -1,57 +1,126 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Victoria Road, Whitney Pier</title>
+<meta name="claude:search" content="A walkable 3D sketch of Victoria Road in Whitney Pier with a gas station, houses, a pub, poles and moving cars. Drag with one thumb to walk and turn, and change the time of day and the weather.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Streetworld</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-</head>
-<body>
-<canvas id="c"></canvas>
-<div id="tint"></div><div id="flash"></div><div id="vignette"></div>
-<div id="crosshair">+</div>
-<div id="hudL">
-  <div class="bar"><i id="hpbar"></i></div><div class="bar arm"><i id="armbar"></i></div>
-  <div>$<span id="money">0</span> &nbsp; <span id="stars"></span></div>
-  <div><span id="weapon"></span> <span id="ammo"></span></div>
-  <div id="where"></div>
-  <div id="online"></div>
-</div>
-<div id="mission"></div><div id="mission-source" aria-live="polite"></div>
-<canvas id="mini" width="160" height="160"></canvas>
-<div id="feed"></div>
-<div id="msg" class="hide"></div>
-<div id="attr"></div>
-<div id="help">WASD move/steer · Shift run · F take/exit any visible car · driving faster than walking · M map · R reload · 1/2/3 weapons · E interact · H horn · Q move block · Enter chat</div>
-<div id="gchat"><div id="glog"></div><input id="ginput" maxlength="160" placeholder="Chat to everyone…" hidden></div>
-<div id="dash" hidden><span id="kmh">0</span> km/h <span id="vehiclelabel"></span></div>
-<button id="mapopen" type="button" hidden>WORLD MAP [M]</button>
-<div id="worldmap" hidden aria-label="World map"></div>
-<div id="wasted" hidden>WASTED</div>
-<div id="chat" hidden><div id="chatname"></div><div id="chatlog"></div>
-  <form id="chatform"><input id="chatinput" autocomplete="off" placeholder="Say something…"><button>Send</button></form></div>
-<div id="shop" hidden><h3>Local Market</h3><div id="shopitems"></div><button id="shopclose">Close (Esc)</button></div>
-<div id="touch" hidden aria-label="Touch controls">
-  <div class="touch-pad"><button data-k="fwd" aria-label="Move forward">▲</button><button data-k="left" aria-label="Turn left">◀</button><button data-k="right" aria-label="Turn right">▶</button><button data-k="back" aria-label="Move backward">▼</button></div>
-  <div class="touch-actions"><button data-k="sprint">RUN</button><button data-k="interact">USE</button><button data-k="car">CAR</button><button data-k="shoot">FIRE</button><button data-k="reload">RELOAD</button><button data-k="map">MAP</button></div>
-</div>
-<div id="title">
-  <h1>STREETWORLD</h1>
-  <p id="tsub">Starting in Whitney Pier, Sydney NS</p>
-  <input id="pname" maxlength="16" placeholder="Your name">
-  <button id="play" disabled>Loading street photos…</button>
-  <p class="small">3D streets and buildings: © OpenStreetMap contributors. Characters are fictional game NPCs.<br>
-  <a href="#" id="faceLink">Put your own face on a friendly NPC</a></p>
-  <div id="facebox" hidden>
-    <input type="file" id="facefile" accept="image/png,image/jpeg,image/webp">
-    <label><input type="checkbox" id="c1"> This is my own face</label>
-    <label><input type="checkbox" id="c2"> I am 18+ and allow it to be shown on a friendly NPC</label>
-    <button id="facesend">Submit for review</button> <span id="facemsg"></span>
-  </div>
-</div>
-<script type="module" src="js/main.js"></script>
-</body>
-</html>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;overflow:hidden;background:#17242c;color:#fff;font:14px system-ui,sans-serif}
+canvas{position:fixed;inset:0;touch-action:none;display:block}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0d1a22cc;display:flex;gap:10px;align-items:center}
+#ui input{flex:1}button{padding:10px;border:0;border-radius:6px;background:#1f5c45;color:#fff}
+p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3px #000}
+</style></head><body>
+<p>Drag up or down to walk, sideways to turn.<br>Estimated from screenshots, not surveyed.</p>
+<div id="ui"><label for="t">Time</label><input id="t" type="range" min="6" max="21" step="0.25" value="18.5"><button id="w">Cloudy</button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+const T=THREE,R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(68,1,.3,1500);S.fog=new T.FogExp2(0xaabbcc,.003);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function tex(base,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+ for(let i=0;i<5000;i++){x.fillStyle=rnd()<.5?'#ffffff12':'#00000018';x.fillRect(rnd()*256,rnd()*256,2,2)}if(draw)draw(x);
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+const mat=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const siding=c=>mat(0xffffff,{map:tex(c,x=>{x.fillStyle='#0004';for(let y=0;y<256;y+=16)x.fillRect(0,y,256,2)},2,2)});
+const shingle=mat(0xffffff,{map:tex('#34363a',x=>{x.fillStyle='#0006';for(let y=0;y<256;y+=20){x.fillRect(0,y,256,3);for(let i=(y%40)/2;i<256;i+=32)x.fillRect(i,y,2,20)}},.3,.3)});
+const white=mat(0xe8e6df),glass=mat(0x1c2b36,{roughness:.12,metalness:.7,emissive:0xffc070,emissiveIntensity:0}),wood=mat(0x5a4a3a),dark=mat(0x222222),red=mat(0xb3262d);
+function add(g,m,x,y,z,p=S){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const box=(w,h,d,m,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+function flat(w,d,m,x,y,z){const o=add(new T.PlaneGeometry(w,d),m,x,y,z);o.rotation.x=-Math.PI/2;o.castShadow=false;return o}
+// ground, road, sidewalks, paint
+flat(700,900,mat(0xffffff,{map:tex('#6f6a4c',0,90,110)}),0,-.03,-150);
+const asph=mat(0xffffff,{map:tex('#4a4c4f',x=>{x.strokeStyle='#222';for(let i=0;i<7;i++){x.beginPath();let a=rnd()*256,b=rnd()*256;x.moveTo(a,b);x.lineTo(a+rnd()*40,b+rnd()*70);x.stroke()}},2,80),roughness:.7});
+flat(11,460,asph,0,0,-150);
+const conc=mat(0xffffff,{map:tex('#99968e',0,1,90)}),yellow=mat(0xd9a619);
+for(const s of[-1,1]){box(2.2,.15,460,conc,s*7.4,.07,-150);flat(.12,460,white,s*4.6,.012,-150);flat(.12,460,yellow,s*.14,.013,-150)}
+const streets={Laurier:0,Hankard:-70,Muggah:-170,'Mt Pleasant':-210,Henry:-260,Bay:-310};
+for(const[n,z]of Object.entries(streets)){for(const s of[-1,1])box(60,.17,7,asph,s*35.5,.08,z);
+ for(let i=-4;i<=4;i+=1.6)flat(.6,2.4,white,i,.02,z+5.5);
+ const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#17633a';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='32px sans-serif';x.textAlign='center';x.fillText(n+' St',128,43);
+ box(.12,3,.12,dark,6.6,1.5,z+4);add(new T.PlaneGeometry(1.8,.45),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:2}),6.6,3.2,z+4)}
+function sign(text,bg,fg,w,h,x,y,z,ry){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='bold 54px Georgia';g.textAlign='center';g.fillText(text,256,82,490);
+ const o=add(new T.PlaneGeometry(w,h),mat(0xffffff,{map:new T.CanvasTexture(c)}),x,y,z);o.rotation.y=ry}
+// buildings: s=side (-1 west, 1 east)
+function house(s,z,w,d,h,col,roof=true,off=0){const x=s*(9.5+w/2+off),m=siding(col);box(w,h,d,m,x,h/2,z);box(w+.1,.5,d+.1,dark,x,.25,z);
+ if(roof){const sh=new T.Shape();sh.moveTo(-w/2-.4,0);sh.lineTo(0,w*.38);sh.lineTo(w/2+.4,0);const g=new T.ExtrudeGeometry(sh,{depth:d+.6,bevelEnabled:false});add(g,[m,shingle],x,h,z-d/2-.3).material=shingle;box(.6,1.6,.6,red,x+w/5,h+w*.28,z)}
+ else box(w+.3,.35,d+.3,dark,x,h+.1,z);
+ const fx=x-s*w/2;for(let y=1.6;y<h-.6;y+=2.7)for(let k=-d/2+1.4;k<d/2-1;k+=2.4){box(.1,1.45,1.15,white,fx,y,z+k);box(.14,1.2,.9,glass,fx,y,z+k);box(.16,.07,.9,white,fx,y,z+k)}
+ box(.2,2.2,1.1,dark,fx-s*.02,1.1,z+d/2-.9)}
+house(1,-55,12,16,4.4,'#55565b',false);   // grey shop south of Hankard
+house(-1,-84,8,9,7,'#5d3f42');            // tall brown house
+house(1,-253+14,10,9,6,'#d9d6cc');
+house(1,-273,13,14,6.6,'#46545a',false,-.5); // pub
+sign('HENRY ST. PUB','#4a2c17','#f0d9a0',6,1.4,8.85,4.2,-273,-Math.PI/2);
+sign('PATIO NOW OPEN','#fff','#b3262d',3.6,1.2,8.86,5.6,-268.5,-Math.PI/2);
+const cols=['#d9d6cc','#3f6a8a','#c7b25a','#6d7378','#7b3b34','#8a9a86','#e4e1da'];
+for(const z of[-190,-225,-243,-288,-300,-325,-345,-362])for(const s of[-1,1]){if(s>0&&z==-243)continue;house(s,z,7+rnd()*3,8+rnd()*4,4.5+rnd()*2.5,cols[rnd()*7|0],rnd()<.75,rnd()*2)}
+for(const[s,z]of[[1,-150],[1,-188],[-1,20],[1,25]])house(s,z,8,10,4.8,cols[rnd()*7|0]);
+// gas station, east side between Hankard and Muggah
+flat(30,50,asph,23,.02,-113);box(13,.9,17,white,18,5.4,-108);box(13.2,.25,17.2,red,18,5.95,-108);
+for(const x of[14,22])for(const z of[-114,-102]){box(.4,5,.4,white,x,2.5,z);box(.8,1.7,1.2,white,x,.9,z+2);box(.85,.35,1.25,red,x,1.6,z+2)}
+box(8,4,18,white,33,2,-110);box(.2,2.4,14,glass,28.9,1.5,-110);
+sign('GAS+','#fff','#b3262d',5,1.2,11.4,5.4,-108,-Math.PI/2);
+sign('Convenience','#fff','#b3262d',7,1,28.8,3.4,-110,-Math.PI/2);
+sign('Welcome to Whitney Pier','#173f2c','#e8dcae',5,1.5,9.5,2.2,18,0);
+// poles and sagging wires
+const wire=new T.LineBasicMaterial({color:0x151515});
+for(const x of[-8.2,8.2])for(let z=40;z>-370;z-=36){add(new T.CylinderGeometry(.15,.22,11,8),wood,x,5.5,z);box(2,.15,.15,wood,x,10.4,z);
+ for(const[dx,y]of[[-.8,10.5],[0,11],[.8,10.5],[0,8.6]]){const p=[];for(let i=0;i<=10;i++)p.push(new T.Vector3(x+dx,y-Math.sin(i/10*Math.PI)*.5,z-i*3.6));S.add(new T.Line(new T.BufferGeometry().setFromPoints(p),wire))}
+ if(x>0){box(1.8,.1,.1,dark,x-.9,8,z);box(.6,.2,.35,glass,x-1.8,7.95,z)}}
+// trees, brush and gravel on the vacant lots
+const leaf=[0x3f5a2c,0x56702f,0x6b6a2e].map(c=>mat(c,{flatShading:true})),blob=new T.IcosahedronGeometry(1,1),trees=[];
+function tree(x,z,k){const g=new T.Group();g.position.set(x,0,z);S.add(g);add(new T.CylinderGeometry(.12,.22,3,6),wood,0,1.5,0,g);
+ for(let i=0;i<9;i++){const o=add(blob,leaf[i%3],(rnd()-.5)*2,3+rnd()*2.4,(rnd()-.5)*2,g);o.scale.setScalar(.6+rnd()*.6)}g.scale.setScalar(k);trees.push(g)}
+for(let i=0;i<70;i++){const s=rnd()<.5?-1:1;tree(s*(38+rnd()*40),40-rnd()*410,.7+rnd()*.8)}
+tree(-13,-94,1.8);tree(-12,-68,1);
+flat(22,80,mat(0xffffff,{map:tex('#77716a',0,6,20)}),-22,0,-35);
+const tuft=new T.InstancedMesh(new T.ConeGeometry(.18,.6,4),leaf[2],1200),D=new T.Object3D();
+for(let i=0;i<1200;i++){D.position.set((rnd()<.5?-1:1)*(9+rnd()*28),.2,30-rnd()*200);D.scale.setScalar(.4+rnd());D.updateMatrix();tuft.setMatrixAt(i,D.matrix)}S.add(tuft);
+// cars
+function car(col,van){const g=new T.Group();S.add(g);const paint=mat(col,{roughness:.25,metalness:.6});
+ const prof=van?[[-2.4,.4],[-2.4,2.4],[1.1,2.4],[1.8,1.7],[2.4,1.3],[2.4,.4]]:[[-2.2,.4],[-2.2,1.05],[-1.5,1.1],[-.8,1.6],[.5,1.6],[1.3,1.05],[2.2,.85],[2.2,.4]];
+ const sh=new T.Shape(prof.map(p=>new T.Vector2(...p)));const b=add(new T.ExtrudeGeometry(sh,{depth:1.7,bevelEnabled:true,bevelSize:.1,bevelThickness:.1}),paint,0,0,-.85,g);
+ if(!van)box(1.1,.38,1.95,glass,-.15,1.32,0,g);else box(.5,.5,1.95,glass,1.2,1.85,0,g);
+ for(const x of[-1.5,1.5])for(const z of[-.92,.92]){const w=add(new T.CylinderGeometry(.38,.38,.28,16),dark,x,.38,z,g);w.rotation.x=Math.PI/2}
+ for(const z of[-.6,.6]){box(.05,.15,.35,red,van?-2.52:-2.32,.9,z,g);box(.05,.14,.35,white,van?2.52:2.32,.75,z,g)}return g}
+const traffic=[[0x8d1f24,2.4,-1,-20],[0xd8dadd,-2.4,1,-200,true],[0x1c2a44,2.4,-1,-280]].map(([c,x,dir,z,v])=>{const g=car(c,v);g.position.set(x,0,z);g.rotation.y=dir<0?Math.PI/2:-Math.PI/2;return{g,dir}});
+for(const[x,z,c]of[[24,-101,0xbfc3c7],[25,-115,0xeeeeee],[4.4,-285,0x15171a]])car(c).position.set(x,0,z),S.children.at(-1).rotation.y=Math.PI/2;
+// sky and light
+const U={sun:{value:new T.Vector3()},t:{value:0},cover:{value:.5},low:{value:new T.Color()},high:{value:new T.Color()}};
+const sky=new T.Mesh(new T.SphereGeometry(900,32,16),new T.ShaderMaterial({side:1,depthWrite:false,fog:false,uniforms:U,
+vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec3 d;uniform vec3 sun,low,high;uniform float t,cover;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){vec3 v=normalize(d);vec3 c=mix(low,high,pow(max(v.y,0.),.5));vec2 p=v.xz/(v.y+.18)*1.6+t*.01;float f=0.,a=.5;for(int i=0;i<5;i++){f+=a*n(p);p*=2.1;a*=.5;}
+float s=max(dot(v,sun),0.);c=mix(c,mix(low*1.25,vec3(1),.25),smoothstep(1.-cover,1.25-cover*.6,f)*smoothstep(0.,.15,v.y));
+c+=vec3(1.,.7,.4)*(pow(s,600.)*2.+pow(s,12.)*.25);gl_FragColor=vec4(c,1.);}`}));S.add(sky);
+const hemi=new T.HemisphereLight(0xcfe0ff,0x5a5040,.8),sun=new T.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:400});sun.shadow.bias=-.0004;S.add(hemi,sun,sun.target);
+const dir=new T.Vector3();
+function light(){const h=+t.value,a=(h-6)/15*Math.PI,e=Math.sin(a),day=T.MathUtils.clamp(e*2.5,0,1),gold=1-T.MathUtils.clamp(e*1.8,0,1),cl=U.cover.value;
+ dir.set(Math.cos(a),Math.max(e*.8,.06),.45).normalize();U.sun.value.copy(dir);
+ sun.color.setRGB(1,1-gold*.35,1-gold*.6);sun.intensity=(.25+2*day)*(1-cl*.55);hemi.intensity=.3+.6*day;
+ U.low.value.set(0xbdd3e4).lerp(new T.Color(0xf0a260),gold).multiplyScalar(.3+.7*day);U.high.value.set(0x3f77b5).lerp(new T.Color(0x34466e),gold).multiplyScalar(.3+.7*day);
+ S.fog.color.copy(U.low.value);S.fog.density=.0022+cl*.003;glass.emissiveIntensity=gold*gold*.7}
+const skies=[['Clear',.15],['Cloudy',.55],['Foggy',.95]];let si=1;
+t.oninput=light;w.onclick=()=>{si=(si+1)%3;w.textContent=skies[si][0];U.cover.value=skies[si][1];light()};light();
+// one-thumb controls
+let yaw=0,drag=null,mx=0,my=0;const pos=new T.Vector3(2,1.7,-35),el=R.domElement,clip=v=>Math.max(-1,Math.min(1,v/80));
+el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(drag){mx=clip(e.clientX-drag[0]);my=clip(e.clientY-drag[1])}};
+el.onpointerup=el.onpointercancel=()=>{drag=null;mx=my=0};
+const keys={};onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
+const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};onresize=size;size();
+const clock=new T.Clock();
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
+ yaw-=(mx+(keys.ArrowRight||0)-(keys.ArrowLeft||0))*dt*1.6;const v=(-my+(keys.ArrowUp||0)-(keys.ArrowDown||0))*8*dt;
+ pos.x=T.MathUtils.clamp(pos.x-Math.sin(yaw)*v,-8.8,8.8);pos.z=T.MathUtils.clamp(pos.z-Math.cos(yaw)*v,-360,35);
+ C.position.copy(pos);C.rotation.set(0,yaw,0);sky.position.copy(pos);U.t.value=now;
+ sun.target.position.copy(pos);sun.position.copy(dir).multiplyScalar(150).add(pos);
+ trees.forEach((g,i)=>g.rotation.z=Math.sin(now*1.3+i)*.02);
+ for(const c of traffic){c.g.position.z+=c.dir*9*dt;if(c.g.position.z<-370)c.g.position.z=40;if(c.g.position.z>40)c.g.position.z=-370}
+ R.render(S,C)});
+</script></body></html>
