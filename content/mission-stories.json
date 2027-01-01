@@ -1,0 +1,114 @@
+[
+  {
+    "id": "high-river-community-response",
+    "title": "High Water, High Stakes",
+    "category": "community-response",
+    "summary": "A fast-rising flood disrupts a town. Coordinate practical help, check on residents and move essential supplies to a safe community hub.",
+    "inspiration": "The 2013 High River, Alberta flood response, including evacuation coordination, volunteer assistance and later pet-recovery work. This mission is fictionalized and does not portray actual victims.",
+    "source": "https://ccetp-crcc.gc.ca/en/decisions/complaint-investigations/chair-initiated-complaint-and-public-interest-investigation-rcmps-response-2013-flood-high-river",
+    "sourceLabel": "Civilian Review and Complaints Commission for the RCMP — High River flood investigation",
+    "objectives": [
+      "Collect emergency supply crates",
+      "Reach the marked community hub",
+      "Complete a final delivery to the relief team"
+    ],
+    "reward": 180,
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "fort-mcmurray-evacuation-support",
+    "title": "A City on the Move",
+    "category": "evacuation-support",
+    "summary": "Support a fictional evacuation operation by moving supplies, helping residents find a reception point and keeping a route clear for responders.",
+    "inspiration": "Canadian Red Cross volunteer reflections on the 2016 Fort McMurray wildfire response and the people supporting an evacuated community.",
+    "source": "https://www.redcross.ca/blog/2018/5/two-years-later-a-journal-entry-from-fort-mcmurray-reminds-volunteer-of-her-experience",
+    "sourceLabel": "Canadian Red Cross — Fort McMurray volunteer account",
+    "objectives": [
+      "Pick up relief supplies",
+      "Visit the temporary reception point",
+      "Deliver supplies to the neighbourhood team"
+    ],
+    "reward": 160,
+    "estimatedMinutes": 7
+  },
+  {
+    "id": "constance-bay-rebuild",
+    "title": "Build Back Together",
+    "category": "community-recovery",
+    "summary": "A neighbourhood is recovering after repeated flooding. Help move repair materials and complete a short sequence of community-support stops.",
+    "inspiration": "A 2025 Mennonite Disaster Service account describing repeated flooding and volunteer-supported home elevation and repairs in Constance Bay, Ontario.",
+    "source": "https://mds.org/story/more-time-to-help-others/",
+    "sourceLabel": "Mennonite Disaster Service — More time to help others",
+    "objectives": [
+      "Collect repair materials",
+      "Visit the neighbourhood worksite",
+      "Deliver the final load to the rebuild team"
+    ],
+    "reward": 140,
+    "estimatedMinutes": 6
+  },
+  {
+    "id": "ghost-invoice",
+    "title": "Ghost Invoice",
+    "category": "cybercrime-investigation",
+    "summary": "A fictional crew has used impersonation and a compromised business relationship to divert a major payment. Follow the evidence trail and decide whether to protect the business or sell what you know.",
+    "inspiration": "A fictional composite inspired by the Canadian Anti-Fraud Centre's reporting on business email compromise and its 2025 account of an intercepted fraudulent transfer. No real victim, company or offender is portrayed.",
+    "source": "https://antifraudcentre-centreantifraude.ca/news-nouvelles/2025/2025-07-24-eng.htm",
+    "sourceLabel": "Canadian Anti-Fraud Centre — Intercepted business email compromise transfer (2025)",
+    "objectives": [
+      "Meet the source who found the suspicious transfer",
+      "Visit the business district and recover the fictional evidence package",
+      "Choose who receives the evidence at the final meeting"
+    ],
+    "reward": 320,
+    "estimatedMinutes": 9
+  },
+  {
+    "id": "cold-signal",
+    "title": "Cold Signal",
+    "category": "homicide-investigation",
+    "summary": "A fictional homicide investigation leaves a neighborhood divided. Locate witness leads, collect a missing evidence packet and decide whether to cooperate with investigators or pass information to a faction contact.",
+    "inspiration": "A fictional investigation informed by Statistics Canada's national homicide reporting. The story does not recreate a real homicide, victim, suspect or location.",
+    "source": "https://www150.statcan.gc.ca/n1/daily-quotidien/251202/dq251202a-eng.htm",
+    "sourceLabel": "Statistics Canada — Homicide trends in Canada, 2024",
+    "objectives": [
+      "Find the first witness lead",
+      "Reach the marked evidence handoff",
+      "Meet the investigator or faction contact"
+    ],
+    "reward": 280,
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "grey-route",
+    "title": "The Grey Route",
+    "category": "organized-crime-investigation",
+    "summary": "A fictional trafficking network is using legitimate-looking logistics businesses as cover. Follow a chain of leads and choose whether to expose the network or accept a faction's offer.",
+    "inspiration": "A fictional composite informed by public RCMP reporting on organized crime, drug trafficking investigations and cross-agency enforcement. It does not depict a real organization or provide trafficking methods.",
+    "source": "https://www.rcmp-grc.gc.ca/dam-gan/hq-dg/pdf/drr-2021-2022/2021-22-drr-fr.pdf",
+    "sourceLabel": "RCMP — 2021–22 Departmental Results Report (organized crime and drug investigations)",
+    "objectives": [
+      "Meet the logistics insider",
+      "Reach the marked storage-district lead",
+      "Deliver the evidence to your chosen contact"
+    ],
+    "reward": 360,
+    "estimatedMinutes": 10
+  },
+  {
+    "id": "night-window",
+    "title": "Night Window",
+    "category": "heist-story",
+    "summary": "A fictional crew offers a high-risk job involving a guarded cash business. Build your reputation, meet the crew and decide whether to take the job or warn the target. This is a cinematic fictional scenario, not a real-world robbery guide.",
+    "inspiration": "An original fictional heist story using broad crime-fiction themes. Real locations, businesses and security arrangements are not used.",
+    "source": "https://www150.statcan.gc.ca/n1/daily-quotidien/250722/t005a-eng.htm",
+    "sourceLabel": "Statistics Canada — Police-reported crime for selected offences, 2023 and 2024",
+    "objectives": [
+      "Meet the crew's contact",
+      "Reach the crew's staging meetup",
+      "Make the final choice at the marked rendezvous"
+    ],
+    "reward": 420,
+    "estimatedMinutes": 11
+  }
+]
