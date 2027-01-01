@@ -77,7 +77,7 @@ app.get('/api/roads', async (req, res) => {
   const hit = roadCache.get(key);
   if (hit && Date.now() - hit.time < 5 * 60_000) return res.json(hit.data);
   const south = lat - radius, west = lon - radius, north = lat + radius, east = lon + radius;
-  const query = `[out:json][timeout:18];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|service|living_street)$"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east}););out geom;`;
+  const query = `[out:json][timeout:18];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east}););out geom;`;
   try {
     const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
     let upstream = null, upstreamError = '';
@@ -103,10 +103,25 @@ app.get('/api/roads', async (req, res) => {
     for (const way of json.elements || []) {
       if (way.type !== 'way' || !Array.isArray(way.geometry)) continue;
       const geometry = way.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
-      if (way.tags?.highway && geometry.length >= 2 && roads.length < 1800) {
-        roads.push({ id: way.id, highway: way.tags.highway, tags: way.tags || {}, geometry });
-      } else if (way.tags?.building && geometry.length >= 4 && buildings.length < 1200) {
-        buildings.push({ id: way.id, building: way.tags.building, name: way.tags.name || '', levels: way.tags['building:levels'] || null, height: way.tags.height || null, roofShape: way.tags['roof:shape'] || null, material: way.tags.material || null, tags: way.tags || {}, geometry });
+      if (way.tags?.highway && geometry.length >= 2 && roads.length < 2600) {
+        const tags = way.tags || {};
+        roads.push({
+          id: way.id, highway: tags.highway, name: tags.name || '', ref: tags.ref || '',
+          width: tags.width || null, lanes: tags.lanes || null, surface: tags.surface || '',
+          sidewalk: tags.sidewalk || '', oneway: tags.oneway || '', bridge: tags.bridge || '',
+          tunnel: tags.tunnel || '', service: tags.service || '', tags, geometry,
+        });
+      }
+      if (way.tags?.building && geometry.length >= 4 && buildings.length < 1800) {
+        const tags = way.tags || {};
+        buildings.push({
+          id: way.id, building: tags.building, name: tags.name || '',
+          levels: tags['building:levels'] || null, height: tags.height || null,
+          minHeight: tags.min_height || null, roofShape: tags['roof:shape'] || null,
+          roofHeight: tags['roof:height'] || null, material: tags['building:material'] || tags.material || '',
+          colour: tags['building:colour'] || tags.colour || '',
+          tags, geometry,
+        });
       }
     }
     const data = { roads, buildings, source: '© OpenStreetMap contributors', fetchedAt: Date.now() };
