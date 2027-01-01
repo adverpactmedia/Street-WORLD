@@ -1,0 +1,170 @@
+{
+  "title": "Whitney Pier photographic overlap evidence",
+  "location": "Whitney Pier, Sydney, Nova Scotia",
+  "source": "KartaView image observations supplied in the project research",
+  "capture_date": "2018-09-02",
+  "status": "visual review complete; geospatial registration pending",
+  "limitations": [
+    "The photographs are historical and do not establish present-day conditions.",
+    "Exact camera coordinates, headings, and sequence indices are not included in this manifest because the original sequence JSON files were not committed with the images.",
+    "Visual overlap supports landmark identification but does not establish surveyed building dimensions, elevation, or hidden/rear geometry."
+  ],
+  "landmarks": [
+    {
+      "id": "church",
+      "label": "Red brick church and green-tipped tower",
+      "confidence": "high",
+      "basis": "Repeated and recognizable in both image groups."
+    },
+    {
+      "id": "blue-house",
+      "label": "Blue two-storey house",
+      "confidence": "high",
+      "basis": "Repeated in both image groups; useful relative-position anchor."
+    },
+    {
+      "id": "grey-building",
+      "label": "Low grey building near the church",
+      "confidence": "medium",
+      "basis": "Visible in multiple forward views."
+    },
+    {
+      "id": "recreation-fence",
+      "label": "Chain-link fenced recreation area",
+      "confidence": "high",
+      "basis": "Clearly visible on the right side of several views."
+    },
+    {
+      "id": "road",
+      "label": "Curving road, double-yellow centreline, curb and sidewalk",
+      "confidence": "high",
+      "basis": "Repeated road corridor evidence."
+    },
+    {
+      "id": "crossing",
+      "label": "Pedestrian crossing and signal equipment",
+      "confidence": "high",
+      "basis": "Clearly visible in the first A-sequence image."
+    },
+    {
+      "id": "utility",
+      "label": "Wood utility poles and overhead wires",
+      "confidence": "medium",
+      "basis": "Repeated, but exact pole coordinates require geospatial registration."
+    }
+  ],
+  "images": [
+    {
+      "file": "A-308321409.jpg",
+      "observation_id": "308321409",
+      "sequence": "A",
+      "view": "Pedestrian crossing approach; church and recreation fence visible.",
+      "landmarks": [
+        "crossing",
+        "church",
+        "recreation-fence",
+        "road",
+        "utility"
+      ]
+    },
+    {
+      "file": "A-308321411.jpg",
+      "observation_id": "308321411",
+      "sequence": "A",
+      "view": "Forward approach; church, blue house and road corridor.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "grey-building",
+        "road",
+        "utility"
+      ]
+    },
+    {
+      "file": "A-308321415.jpg",
+      "observation_id": "308321415",
+      "sequence": "A",
+      "view": "Closer view of church, blue house and road bend.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "grey-building",
+        "road"
+      ]
+    },
+    {
+      "file": "A-308321417.jpg",
+      "observation_id": "308321417",
+      "sequence": "A",
+      "view": "Further along the road; church shifts left in the field of view.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "road",
+        "utility"
+      ]
+    },
+    {
+      "file": "B-308356345.jpg",
+      "observation_id": "308356345",
+      "sequence": "B",
+      "view": "Reverse/overlapping approach with crossing equipment and roadside recreation area.",
+      "landmarks": [
+        "crossing",
+        "church",
+        "blue-house",
+        "recreation-fence",
+        "road"
+      ]
+    },
+    {
+      "file": "B-308356347.jpg",
+      "observation_id": "308356347",
+      "sequence": "B",
+      "view": "Church and blue house repeated; parked vehicle and right-side building edge.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "recreation-fence",
+        "road",
+        "utility"
+      ]
+    },
+    {
+      "file": "B-308356349.jpg",
+      "observation_id": "308356349",
+      "sequence": "B",
+      "view": "Strong view of church, blue house, road surface and curb.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "grey-building",
+        "road"
+      ]
+    },
+    {
+      "file": "B-308356351.jpg",
+      "observation_id": "308356351",
+      "sequence": "B",
+      "view": "Wider view of the bend, church, blue house and overhead wires.",
+      "landmarks": [
+        "church",
+        "blue-house",
+        "road",
+        "utility"
+      ]
+    },
+    {
+      "file": "B-308356353.jpg",
+      "observation_id": "308356353",
+      "sequence": "B",
+      "view": "Further along the bend; grey commercial building and blue rail visible.",
+      "landmarks": [
+        "church",
+        "grey-building",
+        "road",
+        "utility"
+      ]
+    }
+  ]
+}
