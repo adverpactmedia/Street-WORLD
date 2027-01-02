@@ -91,7 +91,7 @@ app.get('/api/roads', async (req, res) => {
             accept: 'application/json',
           },
           body: 'data=' + encodeURIComponent(query),
-          signal: AbortSignal.timeout(20_000),
+          signal: AbortSignal.timeout(40_000),
         });
         if (response.ok) { upstream = response; break; }
         upstreamError = 'HTTP ' + response.status;
