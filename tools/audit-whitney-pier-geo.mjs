@@ -31,8 +31,11 @@ function nearestRoadDistance(point, roads, name) {
 function segmentsIntersect(a,b,c,d) {
   const p=local(a,origin),q=local(b,origin),r=local(c,origin),s=local(d,origin);
   const cross=(u,v,w)=>(v.x-u.x)*(w.y-u.y)-(v.y-u.y)*(w.x-u.x);
+  const on=(u,v,w)=>w.x>=Math.min(u.x,v.x)-1e-7&&w.x<=Math.max(u.x,v.x)+1e-7&&w.y>=Math.min(u.y,v.y)-1e-7&&w.y<=Math.max(u.y,v.y)+1e-7;
   const o1=cross(p,q,r),o2=cross(p,q,s),o3=cross(r,s,p),o4=cross(r,s,q);
-  return ((o1<=0&&o2>=0)||(o1>=0&&o2<=0))&&((o3<=0&&o4>=0)||(o3>=0&&o4<=0));
+  if (((o1<0&&o2>0)||(o1>0&&o2<0))&&((o3<0&&o4>0)||(o3>0&&o4<0))) return true;
+  return (Math.abs(o1)<1e-7&&on(p,q,r))||(Math.abs(o2)<1e-7&&on(p,q,s))||
+    (Math.abs(o3)<1e-7&&on(r,s,p))||(Math.abs(o4)<1e-7&&on(r,s,q));
 }
 function polylinesIntersect(a,b) {
   for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)if(segmentsIntersect(a[i-1],a[i],b[j-1],b[j]))return true;
