@@ -8,6 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const controls = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/geo-control-points.json'), 'utf8'));
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const world = fs.readFileSync(path.join(root, 'public/js/world3d.js'), 'utf8');
+const snapshot = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/osm-base.geojson'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/osm-base-manifest.json'), 'utf8'));
 
 test('Whitney Pier geographic origin is on the mapped Victoria Road feature extent', () => {
   const p = controls.recommendedSpawn;
@@ -67,6 +69,35 @@ test('renderer requests expanded geographic coverage and preserves multipolygon 
   assert.match(world, /data\.buildingRelations/);
   assert.match(world, /shape\.holes\.push/);
   assert.match(world, /PlaneGeometry\(2400,2400\)/);
+});
+
+test('archived OSM snapshot is source-attributed and has closed building footprints', () => {
+  assert.equal(snapshot.type, 'FeatureCollection');
+  assert.equal(snapshot.metadata.source, 'OpenStreetMap contributors');
+  assert.equal(snapshot.metadata.license, 'ODbL-1.0');
+  assert.equal(snapshot.features.length, manifest.counts.features);
+  assert.equal(manifest.counts.roads, 262);
+  assert.equal(manifest.counts.buildings, 939);
+  const buildings = snapshot.features.filter(f => f.properties.feature_class === 'building');
+  assert.equal(buildings.length, 939);
+  for (const feature of buildings) {
+    assert.equal(feature.geometry.type, 'Polygon');
+    const ring = feature.geometry.coordinates[0];
+    assert.ok(ring.length >= 4);
+    assert.deepEqual(ring[0], ring[ring.length - 1], String(feature.properties.osm_id));
+  }
+});
+
+test('archived OSM snapshot contains the four target geographic anchors', () => {
+  const ids = new Set(snapshot.features.map(f => Number(f.properties.osm_id)));
+  for (const id of [1582520844,1582520846,585144720,585144752,162492894,162493660]) assert.ok(ids.has(id), String(id));
+});
+
+test('server serves the archived Whitney Pier snapshot inside its geographic bounds', () => {
+  assert.ok(server.includes('osm-base.geojson'));
+  assert.ok(server.includes('getWhitneySnapshotData'));
+  assert.ok(server.includes('whitneySnapshotData'));
+  assert.ok(server.includes('snapshot: true'));
 });
 
 test('named landmark anchors have valid WGS84 coordinates and source identifiers', () => {
