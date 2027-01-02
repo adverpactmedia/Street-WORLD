@@ -68,7 +68,7 @@ app.get('/api/config', (_req, res) =>
 const roadCache = new Map();
 app.get('/api/roads', async (req, res) => {
   const lat = Number(req.query.lat), lon = Number(req.query.lon);
-  const radius = Math.min(0.0045, Math.max(0.0015, Number(req.query.r) || 0.0035));
+  const radius = Math.min(0.009, Math.max(0.0045, Number(req.query.r) || 0.009));
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) {
     return res.status(400).json({ error: 'valid lat/lon required' });
   }
@@ -99,23 +99,47 @@ app.get('/api/roads', async (req, res) => {
     }
     if (!upstream) throw new Error('OpenStreetMap vector services unavailable: ' + upstreamError);
     const json = await upstream.json();
-    const roads = [], buildings = [];
-    for (const way of json.elements || []) {
-      if (way.type !== 'way' || !Array.isArray(way.geometry)) continue;
-      const geometry = way.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
-      if (way.tags?.highway && geometry.length >= 2 && roads.length < 2600) {
-        const tags = way.tags || {};
+    const roads = [], buildings = [], buildingRelations = [], railways = [], power = [], landmarks = [];
+    const elements = json.elements || [];
+    for (const element of elements) {
+      const tags = element.tags || {};
+      if (element.type === 'node') {
+        if ((tags.power === 'pole' || tags.natural === 'tree') && Number.isFinite(element.lat) && Number.isFinite(element.lon)) {
+          landmarks.push({ id: element.id, osmType: 'node', name: tags.name || '', feature: tags.power === 'pole' ? 'power-pole' : 'tree', tags, geometry: [{ lat: element.lat, lon: element.lon }] });
+        }
+        if ((tags.amenity === 'fuel' || tags.amenity === 'pub') && Number.isFinite(element.lat) && Number.isFinite(element.lon)) {
+          landmarks.push({ id: element.id, osmType: 'node', name: tags.name || '', feature: tags.amenity, tags, geometry: [{ lat: element.lat, lon: element.lon }] });
+        }
+        continue;
+      }
+      if (element.type === 'relation' && tags.type === 'multipolygon' && tags.building) {
+        const outerRings = [], innerRings = [];
+        for (const member of element.members || []) {
+          if (!Array.isArray(member.geometry) || member.geometry.length < 4) continue;
+          const ring = member.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
+          if (member.role === 'outer') outerRings.push(ring);
+          if (member.role === 'inner') innerRings.push(ring);
+        }
+        if (outerRings.length) buildingRelations.push({
+          id: element.id, osmType: 'relation', building: tags.building, name: tags.name || '',
+          outerRings, innerRings, tags,
+        });
+        continue;
+      }
+      if (element.type !== 'way' || !Array.isArray(element.geometry)) continue;
+      const geometry = element.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
+      if (tags.highway && geometry.length >= 2 && roads.length < 2600) {
         roads.push({
-          id: way.id, highway: tags.highway, name: tags.name || '', ref: tags.ref || '',
+          id: element.id, osmType: 'way', nodes: element.nodes || [], highway: tags.highway, name: tags.name || '', ref: tags.ref || '',
           width: tags.width || null, lanes: tags.lanes || null, surface: tags.surface || '',
           sidewalk: tags.sidewalk || '', oneway: tags.oneway || '', bridge: tags.bridge || '',
-          tunnel: tags.tunnel || '', service: tags.service || '', tags, geometry,
+          layer: tags.layer || '', maxheight: tags.maxheight || '', tunnel: tags.tunnel || '',
+          service: tags.service || '', tags, geometry,
         });
       }
-      if (way.tags?.building && geometry.length >= 4 && buildings.length < 1800) {
-        const tags = way.tags || {};
+      if (tags.building && geometry.length >= 4 && buildings.length < 1800) {
         buildings.push({
-          id: way.id, building: tags.building, name: tags.name || '',
+          id: element.id, osmType: 'way', building: tags.building, name: tags.name || '',
           levels: tags['building:levels'] || null, height: tags.height || null,
           minHeight: tags.min_height || null, roofShape: tags['roof:shape'] || null,
           roofHeight: tags['roof:height'] || null, material: tags['building:material'] || tags.material || '',
@@ -123,8 +147,22 @@ app.get('/api/roads', async (req, res) => {
           tags, geometry,
         });
       }
+      if (tags.railway && railways.length < 500) {
+        railways.push({ id: element.id, osmType: 'way', railway: tags.railway, name: tags.name || '', usage: tags.usage || '', tags, geometry });
+      }
+      if (tags.power && power.length < 500) {
+        power.push({ id: element.id, osmType: 'way', power: tags.power, name: tags.name || '', operator: tags.operator || '', voltage: tags.voltage || '', tags, geometry });
+      }
+      if ((tags.amenity === 'fuel' || tags.amenity === 'pub' || tags.shop === 'variety_store' || /canadian tire|discount dollar|henry st/i.test(tags.name || '')) && geometry.length >= 2) {
+        landmarks.push({ id: element.id, osmType: 'way', name: tags.name || '', feature: tags.amenity || tags.shop || 'named-place', tags, geometry });
+      }
     }
-    const data = { roads, buildings, source: '© OpenStreetMap contributors', fetchedAt: Date.now() };
+    const data = {
+      roads, buildings, buildingRelations, railways, power, landmarks,
+      source: '© OpenStreetMap contributors', license: 'ODbL-1.0',
+      osmTimestamp: json.osm3s?.timestamp_osm_base || null,
+      queryBounds: { south, west, north, east }, fetchedAt: Date.now(),
+    };
     roadCache.set(key, { time: Date.now(), data });
     if (roadCache.size > 40) roadCache.delete(roadCache.keys().next().value);
     return res.json(data);
