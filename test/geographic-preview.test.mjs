@@ -119,3 +119,12 @@ test('baseline player tracking and vegetation alignment account for the original
   assert.match(preview, /geoBaselineDecorGroup\.position\.set\(t\.tx,0,t\.tz\)/);
   assert.match(preview, /pos\.set\(baseline\.x-bend\(baseline\.z\),7\.7,baseline\.z\)/);
 });
+
+test('archived railway ways render as 3D track geometry rather than metadata only', () => {
+  assert.match(preview, /function geoBuildRailway\(railway\)/);
+  assert.match(preview, /for\(const railway of data\.railways\|\|\[\]\)/);
+  assert.match(preview, /new T\.InstancedMesh\(new T\.BoxGeometry\(2\.55,\.14,\.22\)/);
+  assert.match(preview, /new T\.TubeGeometry\(curve/);
+  assert.match(preview, /railwaysBuilt/);
+  assert.match(preview, /Sydney Coal Railway/);
+});
