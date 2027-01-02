@@ -72,7 +72,7 @@ test('original baseline time, weather and lighting controls remain in the geogra
 test('geographic preview reports startup progress and restores the playable baseline on failure', () => {
   assert.match(preview, /id="startup-status"/);
   assert.match(preview, /Loading archived Whitney Pier streets and buildings/);
-  assert.match(preview, /Original playable scene restored/);
+  assert.match(preview, /Original playable scene remains active/);
   assert.match(preview, /3D engine failed to load/);
 });
 
