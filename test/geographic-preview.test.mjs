@@ -107,7 +107,7 @@ test('original Victoria Road baseline remains the default playable world after g
 test('baseline and geographic worlds have explicit reversible controls and preserve map tracking', () => {
   assert.match(preview, /id="geo-world-toggle"/);
   assert.match(preview, /function geoSetWorldMode\(useGeo\)/);
-  assert.match(preview, /geoBaselineToGeo\(pos\.x,pos\.z\)/);
+  assert.match(preview, /geoBaselineToGeo\(pos\.x\+bend\(pos\.z\),pos\.z\)/);
   assert.match(preview, /geoGeoToBaseline\(pos\.x,pos\.z\)/);
   assert.match(preview, /geo-world-toggle.*addEventListener\('click'/s);
   assert.match(preview, /e\.key\.toLowerCase\(\)==='g'/);
