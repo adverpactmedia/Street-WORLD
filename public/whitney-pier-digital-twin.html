@@ -15,7 +15,7 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
 #geo-mini-wrap{position:fixed;left:12px;bottom:94px;width:156px;height:156px;z-index:8;border:2px solid #e8e5d9;border-radius:50%;overflow:hidden;background:#101820;box-shadow:0 3px 16px #000a}
 #geo-mini{width:100%;height:100%;background:#27343b}
 #geo-mini .leaflet-control-attribution{display:block;font-size:7px;line-height:1.1;opacity:.9}
-#geo-map-toggle{position:fixed;right:12px;top:12px;z-index:9;background:#101b2b;color:#fff;border:1px solid #d5c7a2;padding:9px 13px;border-radius:7px;font-weight:800;letter-spacing:.04em}
+#geo-map-toggle{position:fixed;right:12px;top:12px;z-index:9;background:#101b2b;color:#fff;border:1px solid #d5c7a2;padding:9px 13px;border-radius:7px;font-weight:800;letter-spacing:.04em}#geo-world-toggle{position:fixed;right:150px;top:12px;z-index:9;background:#1f5c45;color:#fff;border:1px solid #d5c7a2;padding:9px 13px;border-radius:7px;font-weight:800;letter-spacing:.04em}
 #geo-map-overlay{position:fixed;inset:0;z-index:40;background:#08131d}
 #geo-map-overlay[hidden]{display:none}
 #geo-map-canvas{position:absolute;inset:0}
@@ -26,13 +26,13 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
 .geo-player-icon{background:transparent;border:0}
 .geo-waypoint{width:18px;height:18px;border:3px solid #fff;background:#e9a92a;border-radius:50%;box-shadow:0 0 0 5px #e9a92a55}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111c27;color:#fff}
-@media(max-width:600px){#geo-mini-wrap{width:118px;height:118px;left:8px;bottom:90px}#geo-map-toggle{top:8px;right:8px;font-size:11px}}
+@media(max-width:600px){#geo-mini-wrap{width:118px;height:118px;left:8px;bottom:90px}#geo-map-toggle{top:8px;right:8px;font-size:10px}#geo-world-toggle{top:8px;right:132px;font-size:10px;padding:9px 8px}}
 </style></head><body>
 <p><span id="hud">Drag up to drive, down to brake, sideways to steer.</span><br>Estimated from screenshots, not surveyed.</p>
 <div id="startup-status" role="status" aria-live="polite">Starting Whitney Pier…</div>
 <div id="ui"><label for="t">Time</label><input id="t" type="range" min="7" max="20" step="0.25" value="13"><button id="mode">Walk</button><button id="w">Cloudy</button></div>
 <div id="geo-mini-wrap" title="Tap to expand world map"><div id="geo-mini"></div></div>
-<button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
+<button id="geo-world-toggle" type="button">GEOGRAPHIC WORLD</button><button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
 <div id="geo-map-overlay" hidden aria-label="World map">
  <div id="geo-map-canvas"></div>
  <div id="geo-map-top"><strong>WHITNEY PIER · WORLD MAP</strong><div><button id="geo-map-recenter" type="button">RECENTER</button> <button id="geo-map-close" type="button">CLOSE [M]</button></div></div>
@@ -230,12 +230,14 @@ const geoTraffic=[],geoBuildings=[];
 const geoGroup=new T.Group();geoGroup.visible=false;S.add(geoGroup);
 const geoPreserved=new Set([C,sky,hemi,sun,sun.target,rain]);
 const geoLegacyWorldObjects=S.children.filter(o=>!geoPreserved.has(o));
-let geoBounds=null;
+let geoBounds=null,geoWorldReady=false,geoBaselineTransform=null;
 const geoLocal=p=>({x:(p.lon-GEO_ORIGIN.lon)*111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180),z:-(p.lat-GEO_ORIGIN.lat)*110540});
 const geoClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const geoToLatLon=(x,z)=>({lat:GEO_ORIGIN.lat-z/110540,lon:GEO_ORIGIN.lon+x/(111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180))});
 const geoMapState={mini:null,full:null,miniPlayer:null,fullPlayer:null,waypoint:null,waypointLine:null,waypointLatLon:null,landmarks:[],lastMiniCenter:null};
-function geoPlayerLatLon(){return geoToLatLon(pos.x,pos.z)}
+function geoBaselineToGeo(x,z){if(!geoBaselineTransform)return{x:0,z:0};const t=geoBaselineTransform,ca=Math.cos(t.angle),sa=Math.sin(t.angle);return{x:t.scale*(ca*x+sa*z)+t.tx,z:t.scale*(-sa*x+ca*z)+t.tz}}
+function geoGeoToBaseline(x,z){if(!geoBaselineTransform)return{x:2.4,z:120};const t=geoBaselineTransform,ca=Math.cos(t.angle),sa=Math.sin(t.angle),dx=(x-t.tx)/t.scale,dz=(z-t.tz)/t.scale;return{x:ca*dx-sa*dz,z:sa*dx+ca*dz}}
+function geoPlayerLatLon(){const p=geoMode?{x:pos.x,z:pos.z}:geoBaselineToGeo(pos.x,pos.z);return geoToLatLon(p.x,p.z)}
 function geoMapIcon(heading=0){return L.divIcon({className:'geo-player-icon',html:'<div class="geo-player-arrow" style="transform:rotate('+heading+'deg)"></div>',iconSize:[22,24],iconAnchor:[11,16]})}
 function geoInitMap(){
  if(!window.L)return;
@@ -464,7 +466,7 @@ el.onpointerup=el.onpointercancel=()=>{drag=null;mx=my=0};
 const keys={};
 onkeydown=e=>{
  keys[e.key]=1;
- if(e.key.toLowerCase()==='m'&&!e.repeat){e.preventDefault();document.getElementById('geo-map-overlay').hidden?geoOpenMap():geoCloseMap()}
+ if(e.key.toLowerCase()==='m'&&!e.repeat){e.preventDefault();document.getElementById('geo-map-overlay').hidden?geoOpenMap():geoCloseMap()}if(e.key.toLowerCase()==='g'&&!e.repeat){e.preventDefault();geoSetWorldMode(!geoMode)}
  if(e.key==='Escape')geoCloseMap();
 };
 onkeyup=e=>keys[e.key]=0;
@@ -521,32 +523,54 @@ async function loadWhitneyGeoWorld(){
   }
   // Reuse the baseline's procedural trees and grass, aligned to two mapped landmarks.
   // This is decorative placement, not a surveyed vegetation inventory.
-  const geoBaselineDecorGroup=new T.Group();geoGroup.add(geoBaselineDecorGroup);
+  const geoBaselineDecorGroup=new T.Group();S.add(geoBaselineDecorGroup);
   for(const o of [...trees,grass,tuft]){S.remove(o);geoBaselineDecorGroup.add(o)}
-  const baseGas={x:18,z:-108},basePub={x:15.5,z:-273};
+  const baseGas={x:18+bend(-108),z:-108},basePub={x:15.5+bend(-273),z:-273};
   const realGas=geoLocal({lat:46.15352456,lon:-60.18137014});
   const realPub=geoLocal({lat:46.15550268,lon:-60.18272472});
   const bv={x:basePub.x-baseGas.x,z:basePub.z-baseGas.z},rv={x:realPub.x-realGas.x,z:realPub.z-realGas.z};
   const decorScale=Math.hypot(rv.x,rv.z)/Math.hypot(bv.x,bv.z);
   const decorAngle=Math.atan2(rv.x,rv.z)-Math.atan2(bv.x,bv.z);
   const ca=Math.cos(decorAngle),sa=Math.sin(decorAngle);
-  geoBaselineDecorGroup.scale.setScalar(decorScale);geoBaselineDecorGroup.rotation.y=decorAngle;
-  geoBaselineDecorGroup.position.set(
-   realGas.x-decorScale*(ca*baseGas.x+sa*baseGas.z),
-   0,
-   realGas.z-decorScale*(-sa*baseGas.x+ca*baseGas.z)
-  );
+  const geoTx=realGas.x-decorScale*(ca*baseGas.x+sa*baseGas.z),geoTz=realGas.z-decorScale*(-sa*baseGas.x+ca*baseGas.z);
+  geoBaselineTransform={scale:decorScale,angle:decorAngle,tx:geoTx,tz:geoTz};
+  geoBaselineDecorGroup.scale.setScalar(decorScale);geoBaselineDecorGroup.rotation.y=decorAngle;geoBaselineDecorGroup.position.set(geoTx,0,geoTz);
   geoBaselineDecorGroup.userData={source:'baseline procedural vegetation',alignment:'approximate similarity transform using mapped Canadian Tire gas site and Henry St Pub',scale:decorScale,rotationDegrees:decorAngle*180/Math.PI};
-  geoLegacyWorldObjects.forEach(o=>o.visible=false);
   for(const o of geoBaselineDecorGroup.children)o.visible=true;
   grass.count=Math.min(grass.count,24000);tuft.visible=true;
-  traffic.length=0;people.forEach(p=>p.g.visible=false);puddles.visible=false;dust.visible=false;
-  geoGroup.visible=true;geoMode=true;pos.set(0,1.7,0);yaw=GEO_INITIAL_YAW;mode.textContent='Drive';driving=true;speed=0;
-  R.shadowMap.enabled=false;
-  startupMessage('Whitney Pier loaded · '+data.roads.length+' roads · '+geoBuildings.length+' buildings. Drag up to drive.');
+  geoGroup.visible=false;geoMode=false;geoWorldReady=true;
+  geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
+  R.shadowMap.enabled=true;
+  startupMessage('Geographic world ready · '+data.roads.length+' roads · '+geoBuildings.length+' buildings. Original baseline remains active; use GEOGRAPHIC WORLD to switch.');
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
- }catch(error){geoGroup.visible=false;geoMode=false;R.shadowMap.enabled=true;pos.set(2.4,7.7,120);yaw=0;mode.textContent='Drive';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene restored.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
+ }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
 }
+
+
+function geoSetWorldMode(useGeo){
+ if(useGeo&&!geoWorldReady){startupMessage('Geographic world is still loading. The original baseline remains playable.',true);return}
+ if(useGeo===geoMode)return;
+ speed=0;
+ if(useGeo){
+  const mapped=geoBaselineToGeo(pos.x,pos.z);
+  geoLegacyWorldObjects.forEach(o=>o.visible=false);
+  geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  geoGroup.visible=true;geoMode=true;pos.set(mapped.x,1.7,mapped.z);yaw=GEO_INITIAL_YAW;
+  R.shadowMap.enabled=false;
+  startupMessage('Whitney Pier geographic world · mapped roads and building footprints active.');
+ }else{
+  const baseline=geoGeoToBaseline(pos.x,pos.z);
+  geoGroup.visible=false;geoMode=false;
+  geoLegacyWorldObjects.forEach(o=>o.visible=true);
+  geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
+  pos.set(baseline.x,7.7,baseline.z);yaw=0;R.shadowMap.enabled=true;
+  startupMessage('Original Victoria Road baseline restored · all original scene elements active.');
+ }
+ mode.textContent=driving?'Walk':'Drive';
+ document.getElementById('geo-world-toggle').textContent=geoMode?'ORIGINAL BASELINE':'GEOGRAPHIC WORLD';
+}
+document.getElementById('geo-world-toggle').addEventListener('click',()=>geoSetWorldMode(!geoMode));
 
 const clock=new T.Clock();
 R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
