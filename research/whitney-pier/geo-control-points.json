@@ -162,7 +162,7 @@
       "id": "overpass-elevation",
       "name": "Overpass deck profile and rail clearance",
       "required": true,
-      "status": "OSM geometry confirms Victoria Road bridge way 162492894 crosses Sydney Coal Railway way 162493660 near 46.1513819, -60.1815700; deck elevation and clearance profile still require DEM/orthophoto"
+      "status": "2018 LiDAR DEM/DSM coverage is complete over the site; bridge deck profile and railway clearance await local raster acquisition and sampling."
     },
     {
       "id": "whitney-pier-welcome-signs",
@@ -174,7 +174,7 @@
       "id": "tree-inventory",
       "name": "Street trees and planting locations",
       "required": true,
-      "status": "no natural=tree nodes returned in the OSM extract; inventory requires orthophoto and street-level imagery"
+      "status": "2018 LiDAR CHM coverage is complete over the site; tree canopy extraction and current imagery comparison await processing."
     },
     {
       "id": "power-pole-completeness",
@@ -341,5 +341,22 @@
     "offsetFromCenterlineMetres": 0.004,
     "initialHeadingDegrees": 29.738109825045914,
     "method": "nearest projected point on OSM way geometry"
+  },
+  "lidarCoverage": {
+    "manifest": "research/whitney-pier/lidar-coverage.json",
+    "projectNumber": 201801,
+    "complete2018Tiles": 9,
+    "derivedSheets": [
+      "1046150060100",
+      "1046100060100"
+    ],
+    "resolutionMetres": 1,
+    "actualDensityRangePointsPerM2": [
+      9.4,
+      12.91
+    ],
+    "totalPoints": 177027320,
+    "totalLAZSizeGB": 0.543,
+    "downloadStatus": "indexed; not yet downloaded or processed"
   }
 }
