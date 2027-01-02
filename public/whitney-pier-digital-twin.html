@@ -231,7 +231,7 @@ const geoTraffic=[],geoBuildings=[];
 const geoGroup=new T.Group();geoGroup.visible=false;S.add(geoGroup);
 const geoPreserved=new Set([C,sky,hemi,sun,sun.target,rain]);
 const geoLegacyWorldObjects=S.children.filter(o=>!geoPreserved.has(o)&&o!==geoGroup);
-let geoBounds=null,geoWorldReady=false,geoBaselineTransform=null;
+let geoBounds=null,geoWorldReady=false,geoBaselineTransform=null,geoBaselineDecorGroup=null;
 const geoLocal=p=>({x:(p.lon-GEO_ORIGIN.lon)*111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180),z:-(p.lat-GEO_ORIGIN.lat)*110540});
 const geoClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const geoToLatLon=(x,z)=>({lat:GEO_ORIGIN.lat-z/110540,lon:GEO_ORIGIN.lon+x/(111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180))});
@@ -569,7 +569,7 @@ async function loadWhitneyGeoWorld(){
   }
   // Reuse the baseline's procedural trees and grass, aligned to two mapped landmarks.
   // This is decorative placement, not a surveyed vegetation inventory.
-  const geoBaselineDecorGroup=new T.Group();S.add(geoBaselineDecorGroup);
+  geoBaselineDecorGroup=new T.Group();S.add(geoBaselineDecorGroup);
   for(const o of [...trees,grass,tuft]){S.remove(o);geoBaselineDecorGroup.add(o)}
   const baseGas={x:18+bend(-108),z:-108},basePub={x:15.5+bend(-273),z:-273};
   const realGas=geoLocal({lat:46.15352456,lon:-60.18137014});
@@ -587,7 +587,7 @@ async function loadWhitneyGeoWorld(){
   R.shadowMap.enabled=true;
   startupMessage('Geographic world ready · '+data.roads.length+' roads · '+geoBuildings.length+' buildings · '+railwaysBuilt+' railway ways. Original baseline remains active; use GEOGRAPHIC WORLD to switch.');
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
- }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);grass.count=baselineGrassCount;tuft.visible=baselineTuftVisible;pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
+ }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);if(geoBaselineDecorGroup){geoBaselineDecorGroup.visible=true;geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0)}grass.count=baselineGrassCount;tuft.visible=baselineTuftVisible;weather(si);pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
 }
 
 
