@@ -39,6 +39,8 @@ test('gameplay permits driving beyond mapped road edges and substeps vehicle mov
   assert.doesNotMatch(main, /!P\.car\s*\|\|\s*world3d\.isNearRoad\(next\.lat,\s*next\.lon,\s*7\)/);
   assert.match(main, /const steps = Math\.max\(1, Math\.ceil\(Math\.abs\(travel\) \/ 0\.55\)\)/);
   assert.match(main, /if \(!world3d\.canOccupy\(next\.lat, next\.lon, radius\)\)/);
+  assert.match(main, /world3d\.randomRoadRoute\(P\.lat, P\.lon, 35\)/);
+  assert.match(main, /route\.reduce\(\(best, point, i\) => distM\(P, point\) < distM\(P, route\[best\]\) \? i : best, 0\)/);
 });
 
 test('world renderer uses polygon footprints and applies its generated ground texture', () => {
