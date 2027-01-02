@@ -75,6 +75,28 @@ No building multipolygon relations were returned. The server now requests and pr
 - No natural=tree nodes were returned.
 - These are OSM coverage counts, not a complete inventory. Utility poles, overhead wires, trees and street furniture must be cross-checked against current imagery.
 
+## Provincial LiDAR coverage confirmed
+
+The Nova Scotia DataLocator Elevation Explorer index confirms complete 2018 LiDAR coverage across **nine 1 km tiles** intersecting the project bounds. The 2018 project is project number 201801, acquired in 2018, using RIEGL VQ1560i/Q780 sensors and LAS 1.4.
+
+- Actual point density: 9.40–12.91 points/m² across the nine tiles.
+- Total indexed point count: 177,027,320.
+- Combined compressed LAZ size: approximately 0.543 GB.
+- Acquisition dates in these tiles: 24 July to 26 August 2018.
+- Horizontal reference: NAD83(CSRS) 2010 / UTM Zone 20N (EPSG:2961).
+- Vertical datum: CGVD2013.
+- Project-reported vertical accuracy: NVA RMSEz 8.0 cm (15.6 cm at 95% C.I.); VVA RMSEz 14.7 cm (28.8 cm at 95% C.I.).
+
+The provincial 10K derived-product index also lists complete 1 m resolution 2018 DEM, DSM, CHM, HILL, INT and RAW_DEM products for sheets 1046150060100 and 1046100060100. This is the missing route to real terrain and height information:
+- DEM: bare-earth terrain and approach profiles.
+- DSM: roofs, structures and other surface elevations.
+- DSM minus DEM / CHM: building and vegetation height candidates.
+- LAZ: point-level classification and more precise structure extraction.
+
+**Important:** coverage and metadata are verified, but the LAZ/GeoTIFF files have not yet been downloaded or processed. The current preview still uses a 6.2 m estimated building-height fallback. Do not claim LiDAR-derived building heights until the raster/point-cloud products have been acquired, inspected and sampled against known controls.
+
+Tile names, point counts, densities, dates, product names and coordinate metadata are recorded in research/whitney-pier/lidar-coverage.json. Download through the provincial Elevation Explorer, one tile at a time: https://nsgi.novascotia.ca/datalocator/elevation/
+
 ## Official geographic cross-checks still required
 
 1. CBRM Downtown Whitney Pier property-boundary aerial map, scale 1:3,000: https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf
@@ -102,7 +124,7 @@ Still required:
 - Run the live npm run audit:geo against the updated endpoint.
 - Verify road graph connectivity and junctions; the bridge/rail intersection is now confirmed from intersecting OSM way geometries. Identify the exact Francis Street geometry shown on the CBRM map.
 - Compare all footprints and road edges against licensed provincial orthophoto/NS Topographic Database data.
-- Obtain building heights/roof forms from authoritative elevation data or measured image reconstruction.
+- Acquire and process the verified 2018 LiDAR LAZ/DEM/DSM/CHM products to derive building heights, roof forms, terrain and canopy heights; compare against current orthophoto for changes.
 - Establish mural facade, welcome signs, tree positions and complete utility infrastructure from current street-level evidence.
 - Verify in-browser north-up overlay against the same geographic controls.
 
