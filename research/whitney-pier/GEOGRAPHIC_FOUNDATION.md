@@ -1,51 +1,103 @@
-# Whitney Pier geographic foundation — acceptance baseline
+# Whitney Pier geographic foundation — evidence and acceptance status
 
-## Current diagnosis
+## Objective
 
-The previous default spawn (`46.15985, -60.18466`) is the mapped Whitney Pier suburb representative point, not a verified point on Victoria Road. The playable world therefore requested OSM data around a neighbourhood centroid rather than a road-specific control point. This is a material source of misalignment.
+Build the geographic substrate first. The improved standalone driving baseline is protected. Geographic work is developed in the separate browser digital-twin/gameplay path and must not replace or redesign the baseline experience.
 
-## Geographic control
+## Geographic origin and coverage
 
-- Target road: Victoria Road / NS-28.
-- OSM way: [162492933](https://www.openstreetmap.org/way/162492933).
-- Nominatim representative point: 46.1551961, -60.1827915.
-- Mapped way bounding box: south 46.1520721, north 46.1578355, west -60.1850739, east -60.1814947.
-- Henry St. Pub: OSM node 3499738426 at 46.1554270, -60.1827745; address 722 Victoria Road.
-- Additional address reference: 836 Victoria Road, OSM way 162494317 at 46.1573374, -60.1845356.
+- Target corridor: Victoria Road / NS-28, Whitney Pier, Sydney, Nova Scotia.
+- Victoria Road OSM way 162492933 has representative point 46.1551961, -60.1827915 and mapped bounds south 46.1520721, north 46.1578355, west -60.1850739, east -60.1814947.
+- The game now requests a 0.009-degree radius around the spawn (approximately 1 km north/south and 0.69 km east/west at this latitude), rather than the former 0.0045-degree radius.
+- Ground plane extent increased to 2,400 m to avoid clipping the wider data envelope.
+- Full connected OSM way geometries are retained by Overpass even where a way extends beyond the query bbox.
 
-These are OSM/Nominatim references, not ground-survey control. Do not treat the geocoder representative point as a surveyed road-centreline vertex.
+## Live OSM extract — 2027-01-02 00:48:48 UTC
 
-## What is changed
+Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 
-1. Default spawn is moved from the suburb centroid to the representative point of the actual Victoria Road way.
-2. Initial OSM query radius is widened to 0.0045 degrees, the API's existing maximum, so the first loaded tile includes more of the named cross-street network.
-3. A control-point registry records source IDs, coordinates, confidence, and unresolved landmarks.
+| Feature | Retrieved |
+|---|---:|
+| Total OSM elements | 1,220 |
+| Road ways | 262 |
+| Unique named roads | 60 |
+| Building way footprints | 939 |
+| Closed building rings | 939 |
+| Building multipolygon relations | 0 |
+| Railway ways | 12 |
+| Power ways | 2 |
+| Mapped power poles | 3 |
+| Mapped tree nodes | 0 |
 
-## What is not yet verified
+The OSM extract is live volunteered data, not a survey. Road tags include source references such as NRCan CanVec. The 939 building rings pass closure checks, but closure alone does not establish parcel alignment, facade accuracy, roof form or measured height.
 
-- Complete Victoria Road centreline and all connected street segments.
-- Road-edge widths, curbs, sidewalk extents, elevation and junction topology.
-- Building multipolygon relations, inner rings, parcel-to-building correspondence, and building heights.
-- GAS+ exact building footprint and entrance.
-- Henry St. Pub building footprint and façade.
-- Mural facade, overpass deck/clearance, welcome signs, trees and utility infrastructure.
+## Named landmarks now tied to mapped geometry
 
-## Local data audit\n\nWith the server running on port 3002, run:\n\n\`\`\`sh\nnpm run audit:geo\n\`\`\`\n\nThe audit queries the same local OSM endpoint used by the game, checks that Victoria Road and Henry Street are present, measures the Henry St. Pub reference point against the Victoria Road centreline, and reports road/building coverage. It is a data-presence and alignment check, not proof of surveyed accuracy.\n\n## Acceptance gates (must pass before graphics work)
+- **Canadian Tire Gas+ — 610 Victoria Road.** Fuel-area way 1582520846 and associated building way 1582520844. The site footprint is georeferenced. Exact pump/island arrangement, signage and facade details remain unverified.
+- **Henry St Pub — 722 Victoria Road.** POI node 3499738426 and building footprint way 585144720. The building is now distinguishable from the POI anchor.
+- **Victoria Road mural — 890 Victoria Road.** Discount Dollar Store footprint way 585144752. A historical report identifies the mural on the store exterior. The exact wall orientation and whether the mural remains today are unknown.
+- **Victoria Road / NS-28 bridge.** Way 162492894 is tagged bridge=yes, layer=1, maxheight=4.1. This is a mapped bridge segment; its vertical profile and exact relationship to the railway must be independently checked before assigning a deck elevation.
+- **Welcome signs.** No verified current coordinates. A 2013 tourism assessment reported no gateway sign observed at that time; that does not prove no sign exists today.
 
-1. OSM query returns the Victoria Road way and named street segments around the spawn.
-2. The road network contains no disconnected gaps at way joins and no duplicate overlapping road strips.
-3. Control anchors resolve within 8 m of their corresponding mapped road/feature geometry (address geocoder points are checked against their own feature, not assumed road centreline).
-4. All buildings are valid closed rings or correctly assembled multipolygon relations; holes remain holes.
-5. Every displayed building carries OSM ID, source, height source, and confidence; estimated heights remain explicitly estimated.
-6. Named landmarks are not spawned until their own coordinate and footprint evidence are registered.
-7. A browser map overlay and in-game minimap show the same north-up geometry and control points.
-8. The exact Victoria Road baseline HTML remains unchanged.
+## Critical building-data limitation
 
-## Data provenance
+In this extract, **zero of 939 buildings** have OSM height, floor-count, building-material, colour or roof-shape tags. Current generated heights and generic wall materials therefore remain estimates. Do not label them accurate or use them as acceptance evidence.
+
+No building multipolygon relations were returned. The server now requests and preserves relation outer/inner rings if present, and the renderer supports inner rings, but this extract has not demonstrated a multipolygon case.
+
+## Physical infrastructure evidence
+
+- 12 railway ways are present.
+- Two power-related ways and three mapped power-pole nodes are present.
+- No natural=tree nodes were returned.
+- These are OSM coverage counts, not a complete inventory. Utility poles, overhead wires, trees and street furniture must be cross-checked against current imagery.
+
+## Official geographic cross-checks still required
+
+1. CBRM Downtown Whitney Pier property-boundary aerial map, scale 1:3,000: https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf
+2. GeoNOVA Base Mapping describes provincial topographic mapping and 20 cm orthophoto imagery: https://geonova.novascotia.ca/base-mapping
+3. GeoNOVA DataLocator states that orthophoto GeoTIFF/mrSID products may require ordering and a restricted data-use licence: https://nsgi.novascotia.ca/datalocator/indexing/
+4. CBRM mapping requests/contact: https://www.cbrm.mwvdev.info/mapping.html
+
+The CBRM PDF is useful for visual cross-checking but is not a georeferenced orthophoto source file. Do not stretch it over the world and call the result surveyed.
+
+## Acceptance status
+
+**BLOCKED — geographic foundation is improved but not yet accurate enough for photorealistic asset placement.**
+
+Completed in this branch:
+- Expanded OSM query envelope.
+- Preserve roads, buildings, railway, power and landmark feature classes.
+- Request building multipolygon relations and preserve outer/inner rings.
+- Added named landmark IDs and footprint anchors.
+- Increased world ground extent.
+- Kept building heights explicitly estimated when source tags are absent.
+
+Still required:
+- Run the live npm run audit:geo against the updated endpoint.
+- Verify road graph connectivity, junctions and bridge/rail intersections.
+- Compare all footprints and road edges against licensed provincial orthophoto/NS Topographic Database data.
+- Obtain building heights/roof forms from authoritative elevation data or measured image reconstruction.
+- Establish mural facade, welcome signs, tree positions and complete utility infrastructure from current street-level evidence.
+- Verify in-browser north-up overlay against the same geographic controls.
+
+## Local verification
+
+With the server running on port 3002:
+
+~~~sh
+npm run audit:geo
+npm test
+npm run smoke
+~~~
+
+Do not proceed to additional rendering effects until the geographic audit and imagery cross-checks close the remaining blockers.
+
+## Provenance
 
 - OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/
-- Nominatim search API: https://nominatim.openstreetmap.org/
-- CBRM Downtown Whitney Pier property-boundary map (1:3,000): https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf
-- Nova Scotia GeoNOVA data locator: https://nsgi.novascotia.ca/datalocator/indexing/
-
-The CBRM map is a useful visual/property-boundary cross-check. It is not a substitute for a licensed, georeferenced parcel or orthophoto dataset.
+- Nominatim: https://nominatim.openstreetmap.org/
+- CBRM Downtown Whitney Pier map: https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf
+- GeoNOVA Base Mapping: https://geonova.novascotia.ca/base-mapping
+- GeoNOVA DataLocator: https://nsgi.novascotia.ca/datalocator/indexing/
+- Historical mural report: https://nova0000scotia.blogspot.com/2015/11/springhill-mining-disaster-big-one.html
