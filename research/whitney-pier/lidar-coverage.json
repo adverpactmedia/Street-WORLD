@@ -1,0 +1,214 @@
+{
+  "source": "Nova Scotia DataLocator – Elevation Explorer",
+  "indexService": "https://nsgiwa.novascotia.ca/arcgis/rest/services/ELEV/ELEV_LIDAR_ELEVATION_UT83/MapServer",
+  "explorer": "https://nsgi.novascotia.ca/datalocator/elevation/",
+  "project": {
+    "projectNumber": 201801,
+    "name": "2018-2019 LiDAR",
+    "year": 2018,
+    "sensor": "RIEGL VQ1560i and Q780",
+    "lasVersion": "1.4",
+    "requestedPulseSpacingMetres": 0.4,
+    "requestedDensityPointsPerM2": 6,
+    "actualDensityRangePointsPerM2": [
+      9.4,
+      12.91
+    ],
+    "horizontalCRS": "NAD83(CSRS) 2010 / UTM Zone 20N (EPSG:2961)",
+    "verticalDatum": "CGVD2013",
+    "accuracy": {
+      "NVA_RMSEz_cm": 8,
+      "NVA_95CI_cm": 15.6,
+      "VVA_RMSEz_cm": 14.7,
+      "VVA_95CI_cm": 28.8
+    },
+    "acquisitionProjectStart": "2018-07-09",
+    "acquisitionProjectEnd": "2018-11-09"
+  },
+  "coverage": {
+    "bboxWGS84": {
+      "south": 46.1475,
+      "north": 46.163,
+      "west": -60.193,
+      "east": -60.176
+    },
+    "tiles": [
+      {
+        "tile": "716_5116",
+        "file": "716_5116_201801.laz",
+        "densityPointsPerM2": 11.44,
+        "pointCount": 17826101,
+        "lazSizeGB": 0.059,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-07-24",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "717_5116",
+        "file": "717_5116_201801.laz",
+        "densityPointsPerM2": 9.76,
+        "pointCount": 15411078,
+        "lazSizeGB": 0.053,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-08-26",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "718_5116",
+        "file": "718_5116_201801.laz",
+        "densityPointsPerM2": 9.44,
+        "pointCount": 11344803,
+        "lazSizeGB": 0.038,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-08-26",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "716_5115",
+        "file": "716_5115_201801.laz",
+        "densityPointsPerM2": 9.93,
+        "pointCount": 24476606,
+        "lazSizeGB": 0.066,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-07-24",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "717_5115",
+        "file": "717_5115_201801.laz",
+        "densityPointsPerM2": 9.4,
+        "pointCount": 12144855,
+        "lazSizeGB": 0.038,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-07-24",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "718_5115",
+        "file": "718_5115_201801.laz",
+        "densityPointsPerM2": 10.49,
+        "pointCount": 16991400,
+        "lazSizeGB": 0.063,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-08-26",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "716_5114",
+        "file": "716_5114_201801.laz",
+        "densityPointsPerM2": 11.96,
+        "pointCount": 35461180,
+        "lazSizeGB": 0.099,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-07-24",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "717_5114",
+        "file": "717_5114_201801.laz",
+        "densityPointsPerM2": 12.5,
+        "pointCount": 26703139,
+        "lazSizeGB": 0.073,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-07-24",
+        "acquisitionEnd": "2018-08-26"
+      },
+      {
+        "tile": "718_5114",
+        "file": "718_5114_201801.laz",
+        "densityPointsPerM2": 12.91,
+        "pointCount": 16668158,
+        "lazSizeGB": 0.054,
+        "coverage": "Complete",
+        "acquisitionStart": "2018-08-26",
+        "acquisitionEnd": "2018-08-26"
+      }
+    ],
+    "complete2018Tiles": 9,
+    "totalPoints": 177027320,
+    "totalLAZSizeGB": 0.543
+  },
+  "derivedSheets": [
+    {
+      "sheet": "1046150060100",
+      "year": 2018,
+      "projectNumber": 201801,
+      "resolutionMetres": 1,
+      "coverage": "Complete",
+      "verticalDatum": "CGVD2013",
+      "products": [
+        {
+          "type": "CHM",
+          "file": "1046150060100_201801_CHM.tif"
+        },
+        {
+          "type": "DEM",
+          "file": "1046150060100_201801_DEM.tif"
+        },
+        {
+          "type": "DSM",
+          "file": "1046150060100_201801_DSM.tif"
+        },
+        {
+          "type": "HILL",
+          "file": "1046150060100_201801_HILL.tif"
+        },
+        {
+          "type": "INT",
+          "file": "1046150060100_201801_INT.tif"
+        },
+        {
+          "type": "RAW_DEM",
+          "file": "1046150060100_201801_RAW_DEM.tif"
+        }
+      ]
+    },
+    {
+      "sheet": "1046100060100",
+      "year": 2018,
+      "projectNumber": 201801,
+      "resolutionMetres": 1,
+      "coverage": "Complete",
+      "verticalDatum": "CGVD2013",
+      "products": [
+        {
+          "type": "CHM",
+          "file": "1046100060100_201801_CHM.tif"
+        },
+        {
+          "type": "DEM",
+          "file": "1046100060100_201801_DEM.tif"
+        },
+        {
+          "type": "DSM",
+          "file": "1046100060100_201801_DSM.tif"
+        },
+        {
+          "type": "HILL",
+          "file": "1046100060100_201801_HILL.tif"
+        },
+        {
+          "type": "INT",
+          "file": "1046100060100_201801_INT.tif"
+        },
+        {
+          "type": "RAW_DEM",
+          "file": "1046100060100_201801_RAW_DEM.tif"
+        }
+      ]
+    }
+  ],
+  "downloadStatus": "indexed and verified; files have not yet been downloaded or processed",
+  "intendedUse": {
+    "DEM": "bare-earth terrain and elevation profile",
+    "DSM": "surface elevations including buildings and structures",
+    "CHM": "vegetation canopy height",
+    "INT": "LiDAR return intensity for additional surface classification",
+    "LAZ": "classified/raw point cloud processing for building and vegetation extraction"
+  },
+  "limitations": [
+    "2018 acquisition is historical; compare against current orthophoto and street-level evidence for changes.",
+    "1 m raster products are adequate for building/terrain height estimation but do not alone establish facade materials or exact architectural detail.",
+    "The LiDAR products are indexed as complete; local files have not yet been acquired or inspected."
+  ]
+}
