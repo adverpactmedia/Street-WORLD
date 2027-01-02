@@ -10,7 +10,8 @@
     "doctor": "node tools/setup.mjs --doctor",
     "test": "node --test test/*.test.mjs",
     "smoke": "node tools/smoke-test.mjs",
-    "start:prod": "node server.js"
+    "start:prod": "node server.js",
+    "audit:geo": "node tools/audit-whitney-pier-geo.mjs"
   },
   "engines": {
     "node": ">=20"
