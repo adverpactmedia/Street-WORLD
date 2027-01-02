@@ -112,3 +112,10 @@ test('baseline and geographic worlds have explicit reversible controls and prese
   assert.match(preview, /geo-world-toggle.*addEventListener\('click'/s);
   assert.match(preview, /e\.key\.toLowerCase\(\)==='g'/);
 });
+
+test('baseline player tracking and vegetation alignment account for the original curved-road offset', () => {
+  assert.match(preview, /baseGas=\{x:18\+bend\(-108\),z:-108\},basePub=\{x:15\.5\+bend\(-273\),z:-273\}/);
+  assert.match(preview, /geoBaselineToGeo\(pos\.x\+bend\(pos\.z\),pos\.z\)/);
+  assert.match(preview, /geoBaselineDecorGroup\.position\.set\(t\.tx,0,t\.tz\)/);
+  assert.match(preview, /pos\.set\(baseline\.x-bend\(baseline\.z\),7\.7,baseline\.z\)/);
+});
