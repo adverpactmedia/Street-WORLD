@@ -57,11 +57,10 @@ function nearestRingDistance(point, ring) {
   return Number.isFinite(best)?Number(best.toFixed(2)):null;
 }
 function roadGraph(roads) {
-  const parent=new Map();
+  const parent=new Map(),roadNodeIds=new Map();
   const find=x=>{if(!parent.has(x))parent.set(x,x);let p=parent.get(x);if(p!==x){p=find(p);parent.set(x,p);}return p;};
   const union=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent.set(y,x);};
-  let edges=0,nodes=0,waysWithoutNodeIds=0;
-  let waysUsingGeometry=0;
+  let edges=0,waysWithoutNodeIds=0,waysUsingGeometry=0;
   for(const road of roads){
     let ids=road.nodes||[];
     if(ids.length<2) {
@@ -70,12 +69,23 @@ function roadGraph(roads) {
       if(ids.length>=2)waysUsingGeometry++;
       else {waysWithoutNodeIds++;continue;}
     }
+    roadNodeIds.set(road.id,ids);
     for(const id of ids)find(id);
     for(let i=1;i<ids.length;i++){union(ids[i-1],ids[i]);edges++;}
   }
-  const roots=new Set([...parent.keys()].map(find));
-  nodes=parent.size;
-  return {nodes,edges,connectedComponents:roots.size,waysWithoutNodeIds,waysUsingGeometry};
+  const groups=new Map();
+  for(const node of parent.keys()){
+    const root=find(node);
+    if(!groups.has(root))groups.set(root,{nodes:0,wayIds:[],highwayTypes:new Set()});
+    groups.get(root).nodes++;
+  }
+  for(const road of roads){
+    const ids=roadNodeIds.get(road.id);if(!ids?.length)continue;
+    const root=find(ids[0]),group=groups.get(root);
+    group.wayIds.push(Number(road.id));group.highwayTypes.add(road.highway||'unknown');
+  }
+  const components=[...groups.values()].map(g=>({nodes:g.nodes,ways:g.wayIds.length,wayIds:g.wayIds.sort((a,b)=>a-b),highwayTypes:[...g.highwayTypes].sort()})).sort((a,b)=>b.nodes-a.nodes);
+  return {nodes:parent.size,edges,connectedComponents:components.length,waysWithoutNodeIds,waysUsingGeometry,components};
 }
 
 const response = await fetch(url);
@@ -106,6 +116,8 @@ const materialTagged=buildings.filter(x=>x.material||x.tags?.['building:material
 const graph=roadGraph(roads);
 const checks={
   victoriaRoadPresent:names.includes('Victoria Road'),
+  mainRoadNetworkConnected:graph.components[0]?.ways===261&&graph.components[0]?.nodes===1365,
+  isolatedComponentIsNonStreetTrack:graph.components[1]?.wayIds?.length===1&&graph.components[1]?.wayIds[0]===162493385&&graph.components[1]?.highwayTypes.includes('track'),
   coreCrossStreetsPresent:missingRoads.length===0,
   buildingFootprintsClosed:closedBuildings.length===buildings.length&&buildings.length>0,
   gasPlusBuildingAndFuelAreaPresent:!!gasBuilding&&!!gasFuel,
