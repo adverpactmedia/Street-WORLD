@@ -55,6 +55,7 @@ function limited(key, max, windowMs = 60_000) {
 setInterval(() => hits.clear(), 10 * 60_000).unref();
 const clean = (s, n = 24) => String(s ?? '').replace(/[^\p{L}\p{N} _.'!?,-]/gu, '').trim().slice(0, n);
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const ROAD_NAME_OVERRIDES = new Map([[162492228, 'Galicia Street'], [162492705, 'Summit Street'], [162492706, 'Summit Street'], [162492707, 'Summit Street'], [162492708, 'Summit Street']]);
 
 // Lightweight health endpoint for deploy platforms and smoke tests.
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'streetworld', version: '0.6.0', mapillaryConfigured: !!MAPILLARY_TOKEN }));
@@ -81,7 +82,7 @@ function getWhitneySnapshotData() {
       const points = snapshotPoints(geometry.coordinates);
       if (cls === 'road') roads.push({
         id, osmType: p.osm_type || 'way', nodes: p.osm_nodes || [], highway: tags.highway || '',
-        name: tags.name || '', ref: tags.ref || '', width: tags.width || null, lanes: tags.lanes || null,
+        name: ROAD_NAME_OVERRIDES.get(Number(id)) || tags.name || '', displayName: ROAD_NAME_OVERRIDES.get(Number(id)) || tags.name || '', sourceName: tags.name || '', ref: tags.ref || '', width: tags.width || null, lanes: tags.lanes || null,
         surface: tags.surface || '', sidewalk: tags.sidewalk || '', oneway: tags.oneway || '',
         bridge: tags.bridge || '', layer: tags.layer || '', maxheight: tags.maxheight || '',
         tunnel: tags.tunnel || '', service: tags.service || '', tags, geometry: points,
@@ -236,7 +237,7 @@ app.get('/api/roads', async (req, res) => {
       const geometry = element.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
       if (tags.highway && geometry.length >= 2 && roads.length < 2600) {
         roads.push({
-          id: element.id, osmType: 'way', nodes: element.nodes || [], highway: tags.highway, name: tags.name || '', ref: tags.ref || '',
+          id: element.id, osmType: 'way', nodes: element.nodes || [], highway: tags.highway, name: ROAD_NAME_OVERRIDES.get(Number(element.id)) || tags.name || '', displayName: ROAD_NAME_OVERRIDES.get(Number(element.id)) || tags.name || '', sourceName: tags.name || '', ref: tags.ref || '',
           width: tags.width || null, lanes: tags.lanes || null, surface: tags.surface || '',
           sidewalk: tags.sidewalk || '', oneway: tags.oneway || '', bridge: tags.bridge || '',
           layer: tags.layer || '', maxheight: tags.maxheight || '', tunnel: tags.tunnel || '',
