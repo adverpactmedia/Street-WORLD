@@ -178,6 +178,7 @@ for(let i=0;i<N*2&&n<N;i++){if(i%9==0){cx=(rnd()<.5?-1:1)*(9+rnd()*30);cz=40-rnd
  const px=cx+rnd()-.5,z=cz+rnd()-.5;if(Math.abs(px)<8.8||Object.values(streets).some(v=>Math.abs(z-v)<4.2)||(px>8&&z<-87&&z>-139)||(px<-10.5&&px>-34&&z<6&&z>-76))continue;
  E.position.set(px+bend(z),0,z);E.rotation.set(0,rnd()*6.3,0);E.scale.setScalar(.5+rnd()*.8);E.updateMatrix();grass.setMatrixAt(n++,E.matrix)}
 grass.count=n;S.add(grass);tuft.visible=false;
+const baselineGrassCount=grass.count,baselineTuftVisible=tuft.visible;
 const water=mat(0x30363d,{metalness:1,roughness:.04}),puddles=new T.Group();S.add(puddles);paints.push(water);
 for(let i=0;i<60;i++){const z=35-rnd()*330,o=add(new T.CircleGeometry(.5+rnd(),18),water,(rnd()-.5)*10+bend(z),.025,z,puddles);o.rotation.x=-Math.PI/2;o.rotation.z=rnd()*3;o.scale.y=.4;o.castShadow=false}
 function cloud(count,w,h,color,sz,op){const a=new Float32Array(count*3);for(let i=0;i<count;i++)a.set([(rnd()-.5)*w,rnd()*h,(rnd()-.5)*w],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({color,size:sz,transparent:true,opacity:op,depthWrite:false}));S.add(p);return p}
@@ -581,14 +582,12 @@ async function loadWhitneyGeoWorld(){
   geoBaselineTransform={scale:decorScale,angle:decorAngle,tx:geoTx,tz:geoTz};
   geoBaselineDecorGroup.scale.setScalar(decorScale);geoBaselineDecorGroup.rotation.y=decorAngle;geoBaselineDecorGroup.position.set(geoTx,0,geoTz);
   geoBaselineDecorGroup.userData={source:'baseline procedural vegetation',alignment:'approximate similarity transform using mapped Canadian Tire gas site and Henry St Pub',scale:decorScale,rotationDegrees:decorAngle*180/Math.PI};
-  for(const o of geoBaselineDecorGroup.children)o.visible=true;
-  grass.count=Math.min(grass.count,24000);tuft.visible=true;
   geoGroup.visible=false;geoMode=false;geoWorldReady=true;
   geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
   R.shadowMap.enabled=true;
   startupMessage('Geographic world ready · '+data.roads.length+' roads · '+geoBuildings.length+' buildings · '+railwaysBuilt+' railway ways. Original baseline remains active; use GEOGRAPHIC WORLD to switch.');
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
- }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
+ }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);grass.count=baselineGrassCount;tuft.visible=baselineTuftVisible;pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
 }
 
 
@@ -600,6 +599,7 @@ function geoSetWorldMode(useGeo){
   const mapped=geoBaselineToGeo(pos.x+bend(pos.z),pos.z);
   geoLegacyWorldObjects.forEach(o=>o.visible=false);
   geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  grass.count=Math.min(baselineGrassCount,24000);tuft.visible=true;weather(si);
   const t=geoBaselineTransform;geoBaselineDecorGroup.scale.setScalar(t.scale);geoBaselineDecorGroup.rotation.y=t.angle;geoBaselineDecorGroup.position.set(t.tx,0,t.tz);
   geoGroup.visible=true;geoMode=true;pos.set(mapped.x,1.7,mapped.z);yaw=GEO_INITIAL_YAW;
   R.shadowMap.enabled=false;
@@ -609,8 +609,9 @@ function geoSetWorldMode(useGeo){
   geoGroup.visible=false;geoMode=false;
   geoLegacyWorldObjects.forEach(o=>o.visible=true);
   geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  grass.count=baselineGrassCount;tuft.visible=baselineTuftVisible;
   geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
-  pos.set(baseline.x-bend(baseline.z),7.7,baseline.z);yaw=0;R.shadowMap.enabled=true;
+  pos.set(baseline.x-bend(baseline.z),7.7,baseline.z);yaw=0;R.shadowMap.enabled=true;weather(si);
   startupMessage('Original Victoria Road baseline restored · all original scene elements active.');
  }
  mode.textContent=driving?'Walk':'Drive';
