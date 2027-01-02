@@ -101,6 +101,41 @@ app.get('/api/roads', async (req, res) => {
     const json = await upstream.json();
     const roads = [], buildings = [], buildingRelations = [], railways = [], power = [], landmarks = [];
     const elements = json.elements || [];
+    const samePoint = (a, b) => Math.abs(a.lat - b.lat) < 1e-7 && Math.abs(a.lon - b.lon) < 1e-7;
+    const assembleRings = (members, role) => {
+      const pending = (members || []).filter(m => m.role === role && Array.isArray(m.geometry) && m.geometry.length >= 2)
+        .map(m => m.geometry.map(p => ({ lat: p.lat, lon: p.lon })));
+      const rings = [];
+      while (pending.length) {
+        const ring = pending.shift();
+        let guard = pending.length + 2;
+        while (!samePoint(ring[0], ring[ring.length - 1]) && guard-- > 0) {
+          const end = ring[ring.length - 1], start = ring[0];
+          const index = pending.findIndex(segment =>
+            samePoint(segment[0], end) || samePoint(segment[segment.length - 1], end) ||
+            samePoint(segment[segment.length - 1], start) || samePoint(segment[0], start));
+          if (index < 0) break;
+          let segment = pending.splice(index, 1)[0];
+          if (samePoint(segment[0], end)) ring.push(...segment.slice(1));
+          else if (samePoint(segment[segment.length - 1], end)) ring.push(...segment.reverse().slice(1));
+          else if (samePoint(segment[segment.length - 1], start)) ring.unshift(...segment.slice(0, -1));
+          else ring.unshift(...segment.reverse().slice(0, -1));
+        }
+        if (!samePoint(ring[0], ring[ring.length - 1])) continue;
+        ring[ring.length - 1] = { ...ring[0] };
+        rings.push(ring);
+      }
+      return rings;
+    };
+    const pointInRing = (point, ring) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[i], b = ring[j];
+        if ((a.lon > point.lon) !== (b.lon > point.lon) &&
+            point.lat < (b.lat - a.lat) * (point.lon - a.lon) / (b.lon - a.lon) + a.lat) inside = !inside;
+      }
+      return inside;
+    };
     for (const element of elements) {
       const tags = element.tags || {};
       if (element.type === 'node') {
@@ -113,17 +148,15 @@ app.get('/api/roads', async (req, res) => {
         continue;
       }
       if (element.type === 'relation' && tags.type === 'multipolygon' && tags.building) {
-        const outerRings = [], innerRings = [];
-        for (const member of element.members || []) {
-          if (!Array.isArray(member.geometry) || member.geometry.length < 4) continue;
-          const ring = member.geometry.map((p) => ({ lat: p.lat, lon: p.lon }));
-          if (member.role === 'outer') outerRings.push(ring);
-          if (member.role === 'inner') innerRings.push(ring);
+        const outerRings = assembleRings(element.members, 'outer');
+        const innerRings = assembleRings(element.members, 'inner');
+        for (const outer of outerRings) {
+          const holes = innerRings.filter(ring => pointInRing(ring[0], outer));
+          buildingRelations.push({
+            id: element.id, osmType: 'relation', building: tags.building, name: tags.name || '',
+            outerRings: [outer], innerRings: holes, tags,
+          });
         }
-        if (outerRings.length) buildingRelations.push({
-          id: element.id, osmType: 'relation', building: tags.building, name: tags.name || '',
-          outerRings, innerRings, tags,
-        });
         continue;
       }
       if (element.type !== 'way' || !Array.isArray(element.geometry)) continue;
