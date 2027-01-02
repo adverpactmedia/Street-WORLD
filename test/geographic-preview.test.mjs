@@ -128,3 +128,11 @@ test('archived railway ways render as 3D track geometry rather than metadata onl
   assert.match(preview, /railwaysBuilt/);
   assert.match(preview, /bridgeRailwayWayId:162493660/);
 });
+
+test('confirmed on-foot movement speeds and mobile hold-to-run control are preserved', () => {
+  assert.match(preview, /id="run"/);
+  assert.match(preview, /sprinting=true/);
+  assert.match(preview, /const footSpeed=\(sprinting\|\|keys\.Shift\)\?4\.6:2\.8/);
+  assert.match(preview, /speed\+gas\*9\*dt/);
+  assert.match(preview, /,22\)/);
+});
