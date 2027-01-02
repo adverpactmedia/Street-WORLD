@@ -10,6 +10,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#17242c;color:#fff;fon
 canvas{position:fixed;inset:0;touch-action:none;display:block}
 #ui{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0d1a22cc;display:flex;gap:10px;align-items:center}
 #ui input{flex:1}button{padding:10px;border:0;border-radius:6px;background:#1f5c45;color:#fff}
+#startup-status{position:fixed;right:12px;top:48px;z-index:20;max-width:min(360px,calc(100vw - 24px));padding:9px 12px;border:1px solid #d5c7a2;border-radius:7px;background:#101b2bee;color:#fff;font:12px/1.45 system-ui;box-shadow:0 2px 12px #0008}#startup-status[hidden]{display:none}
 p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3px #000}
 #geo-mini-wrap{position:fixed;left:12px;bottom:94px;width:156px;height:156px;z-index:8;border:2px solid #e8e5d9;border-radius:50%;overflow:hidden;background:#101820;box-shadow:0 3px 16px #000a}
 #geo-mini{width:100%;height:100%;background:#27343b}
@@ -28,6 +29,7 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
 @media(max-width:600px){#geo-mini-wrap{width:118px;height:118px;left:8px;bottom:90px}#geo-map-toggle{top:8px;right:8px;font-size:11px}}
 </style></head><body>
 <p><span id="hud">Drag up to drive, down to brake, sideways to steer.</span><br>Estimated from screenshots, not surveyed.</p>
+<div id="startup-status" role="status" aria-live="polite">Starting Whitney Pier…</div>
 <div id="ui"><label for="t">Time</label><input id="t" type="range" min="7" max="20" step="0.25" value="13"><button id="mode">Walk</button><button id="w">Cloudy</button></div>
 <div id="geo-mini-wrap" title="Tap to expand world map"><div id="geo-mini"></div></div>
 <button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
@@ -36,10 +38,14 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
  <div id="geo-map-top"><strong>WHITNEY PIER · WORLD MAP</strong><div><button id="geo-map-recenter" type="button">RECENTER</button> <button id="geo-map-close" type="button">CLOSE [M]</button></div></div>
  <div id="geo-map-status">PLAYER POSITION · APPROXIMATE<br>Tap the map to place a waypoint.</div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" onerror="document.getElementById('startup-status').textContent='3D engine failed to load. Check your connection and reload.'"></script>
 <script>
+const startupStatus=document.getElementById('startup-status');
+const startupMessage=(message,isError=false)=>{startupStatus.hidden=false;startupStatus.textContent=message;startupStatus.style.borderColor=isError?'#e17b72':'#d5c7a2';};
+window.addEventListener('error',event=>{if(event.message)startupMessage('Runtime error: '+event.message,true)});
+if(typeof THREE==='undefined'){startupMessage('3D engine unavailable. Reload when the network is available.',true);throw new Error('Three.js failed to load');}
 const T=THREE,R=new T.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,1.25));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.85;R.domElement.style.filter='contrast(1.08) saturate(1.12)';R.outputEncoding=T.sRGBEncoding;document.body.prepend(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(68,1,.3,1500);let geoMode=false;S.fog=new T.FogExp2(0xaabbcc,.003);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -466,6 +472,7 @@ const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeigh
 
 async function loadWhitneyGeoWorld(){
  try{
+  startupMessage('Loading archived Whitney Pier streets and buildings…');
   const response=await fetch('/api/roads?lat=46.1551961&lon=-60.1827915&r=0.009',{cache:'no-store'});
   if(!response.ok)throw new Error('geographic API HTTP '+response.status);
   const data=await response.json();
@@ -477,9 +484,11 @@ async function loadWhitneyGeoWorld(){
   const ground=new T.Mesh(new T.PlaneGeometry(2800,2200),mat(0xffffff,{map:groundTexture,roughness:1,side:2}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;geoGroup.add(ground);
   let roadBuildFailures=0,buildingBuildFailures=0;
-  for(const road of data.roads){try{geoBuildRoad(road)}catch(error){roadBuildFailures++;console.warn('skip invalid road geometry',road.id,error)}}
+  startupMessage('Building '+data.roads.length+' mapped road segments…');
+  for(let i=0;i<data.roads.length;i++){try{geoBuildRoad(data.roads[i])}catch(error){roadBuildFailures++;console.warn('skip invalid road geometry',data.roads[i].id,error)}if(i>0&&i%45===0)await new Promise(requestAnimationFrame)}
   const buildingFeatures=[...(data.buildings||[]),...(data.buildingRelations||[]).flatMap(r=>(r.outerRings||[]).map(ring=>({id:r.id,osmType:'relation',building:r.building,name:r.name,tags:r.tags,geometry:ring,innerRings:r.innerRings||[]})))];
-  for(const building of buildingFeatures){try{geoBuildBuilding(building)}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',building.id,error)}}
+  startupMessage('Placing '+buildingFeatures.length+' mapped buildings…');
+  for(let i=0;i<buildingFeatures.length;i++){try{geoBuildBuilding(buildingFeatures[i])}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',buildingFeatures[i].id,error)}if(i>0&&i%60===0)await new Promise(requestAnimationFrame)}
   if(geoBuildings.length<800||roadBuildFailures>10||buildingBuildFailures>40)throw new Error('geographic geometry integrity threshold not met');
   geoBuildGasStationDetail(data);
   const landmarkDefs=[[1582520846,'GAS+'],[585144720,'HENRY ST PUB'],[585144752,'MURAL SITE']];
@@ -532,9 +541,11 @@ async function loadWhitneyGeoWorld(){
   for(const o of geoBaselineDecorGroup.children)o.visible=true;
   grass.count=Math.min(grass.count,24000);tuft.visible=true;
   traffic.length=0;people.forEach(p=>p.g.visible=false);puddles.visible=false;dust.visible=false;
-  geoGroup.visible=true;geoMode=true;pos.set(0,7.7,0);yaw=GEO_INITIAL_YAW;mode.textContent='Walk';
+  geoGroup.visible=true;geoMode=true;pos.set(0,1.7,0);yaw=GEO_INITIAL_YAW;mode.textContent='Drive';driving=true;speed=0;
+  R.shadowMap.enabled=false;
+  startupMessage('Whitney Pier loaded · '+data.roads.length+' roads · '+geoBuildings.length+' buildings. Drag up to drive.');
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
- }catch(error){geoGroup.visible=false;console.warn('Whitney Pier geographic preview did not load; original baseline remains visible.',error);}
+ }catch(error){geoGroup.visible=false;geoMode=false;R.shadowMap.enabled=true;pos.set(2.4,7.7,120);yaw=0;mode.textContent='Drive';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene restored.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
 }
 
 const clock=new T.Clock();
@@ -545,7 +556,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapse
  if(geoMode){const nx=pos.x-Math.sin(yaw)*v,nz=pos.z-Math.cos(yaw)*v;if(geoCanOccupy(nx,nz,driving?1.55:.38)){pos.x=geoClamp(nx,geoBounds.minX+5,geoBounds.maxX-5);pos.z=geoClamp(nz,geoBounds.minZ+5,geoBounds.maxZ-5)}else speed=0;pos.y=driving?1.35:1.7;}
  else{pos.x=T.MathUtils.clamp(pos.x-Math.sin(yaw)*v,-lim,lim);pos.z=T.MathUtils.clamp(pos.z-Math.cos(yaw)*v,-360,180);pos.y=(driving?1.35:1.7)+hill(pos.z)}
  action(dt,now,steer);
- C.position.copy(pos);if(geoMode)C.rotation.set(0,yaw,0);else{C.position.x+=bend(pos.z);C.rotation.set(0,yaw-Math.atan(bend(pos.z-1)-bend(pos.z)),0)}sky.position.copy(C.position);U.t.value=now;
+ C.position.copy(pos);if(geoMode)C.rotation.set(-.13,yaw,0);else{C.position.x+=bend(pos.z);C.rotation.set(-.13,yaw-Math.atan(bend(pos.z-1)-bend(pos.z)),0)}sky.position.copy(C.position);U.t.value=now;
  sun.target.position.copy(pos);sun.position.copy(dir).multiplyScalar(150).add(pos);
  trees.forEach((g,i)=>g.rotation.z=Math.sin(now*1.3+i)*.02);
  for(const c of traffic){c.g.position.z+=c.dir*9*dt;if(c.g.position.z<-370)c.g.position.z=40;if(c.g.position.z>40)c.g.position.z=-370;c.g.position.x=c.x+bend(c.g.position.z);c.g.position.y=hill(c.g.position.z)}
@@ -554,6 +565,6 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapse
  dust.rotation.y=Math.sin(now*.2)*.3;
  R.render(S,C)});
 loadWhitneyGeoWorld();
-geoInitMap();
-setInterval(geoUpdateMap,500);
+try{geoInitMap()}catch(error){startupMessage('3D world is available; map tiles failed: '+(error?.message||error),true);console.warn('Map UI unavailable',error)}
+setInterval(()=>{try{geoUpdateMap()}catch(error){console.warn('Map update skipped',error)}},500);
 </script></body></html>
