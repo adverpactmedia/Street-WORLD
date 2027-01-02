@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const preview = fs.readFileSync(new URL('../public/whitney-pier-digital-twin.html', import.meta.url), 'utf8');
 
 test('geographic preview inline JavaScript parses without syntax errors', () => {
-  const inline = preview.match(/<script>\\s*([\\s\\S]*?)<\\/script>/)?.[1];
+  const inline = preview.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
   assert.ok(inline, 'expected the geographic preview inline script');
   assert.doesNotThrow(() => new vm.Script(inline));
 });
