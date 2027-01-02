@@ -182,7 +182,7 @@
     }
   ],
   "dataCoverage": {
-    "retrievedAt": "2027-01-02T00:53:54Z",
+    "retrievedAt": "2027-01-02T00:55:01Z",
     "source": "OpenStreetMap Overpass API; ODbL-1.0",
     "queryBounds": {
       "south": 46.1475,
