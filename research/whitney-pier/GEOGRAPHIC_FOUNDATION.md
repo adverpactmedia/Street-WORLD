@@ -57,7 +57,7 @@ The 1:3,000 CBRM map and local parish records expose two OSM naming discrepancie
 
 - **Canadian Tire Gas+ — 610 Victoria Road.** Fuel-area way 1582520846 and associated building way 1582520844. The site footprint is georeferenced. Exact pump/island arrangement, signage and facade details remain unverified.
 - **Henry St Pub — 722 Victoria Road.** POI node 3499738426 and building footprint way 585144720. The building is now distinguishable from the POI anchor.
-- **Victoria Road mural — 890 Victoria Road.** Discount Dollar Store footprint way 585144752. A historical report identifies the mural on the store exterior. The exact wall orientation and whether the mural remains today are unknown.
+- **Victoria Road mural — 890 Victoria Road.** Discount Dollar Store footprint way 585144752. A 2024 conference paper documents Keith Baldwin completing the black-and-orange steelworks mural on the Discount Dollar Store exterior in October 2015. The exact wall orientation and whether the mural remains today are unknown.
 - **Victoria Road / NS-28 bridge.** Way 162492894 is tagged bridge=yes, layer=1, maxheight=4.1. This is a mapped bridge segment; its vertical profile and exact relationship to the railway must be independently checked before assigning a deck elevation.
 - **Welcome signs.** No verified current coordinates. A 2013 tourism assessment reported no gateway sign observed at that time; that does not prove no sign exists today.
 
