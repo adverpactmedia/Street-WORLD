@@ -57,7 +57,7 @@ test('baseline procedural vegetation is retained and aligned through mapped land
   assert.match(preview, /baseline procedural vegetation/);
   assert.match(preview, /realGas=geoLocal/);
   assert.match(preview, /realPub=geoLocal/);
-  assert.match(preview, /grass\.count=Math\.min\(grass\.count,24000\)/);
+  assert.match(preview, /grass\.count=Math\.min\(baselineGrassCount,24000\)/);
 });
 
 test('original baseline time, weather and lighting controls remain in the geographic preview', () => {
