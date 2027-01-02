@@ -33,7 +33,7 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
 <button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
 <div id="geo-map-overlay" hidden aria-label="World map">
  <div id="geo-map-canvas"></div>
- <div id="geo-map-top"><strong>WHITNEY PIER · WORLD MAP</strong><button id="geo-map-close" type="button">CLOSE [M]</button></div>
+ <div id="geo-map-top"><strong>WHITNEY PIER · WORLD MAP</strong><div><button id="geo-map-recenter" type="button">RECENTER</button> <button id="geo-map-close" type="button">CLOSE [M]</button></div></div>
  <div id="geo-map-status">PLAYER POSITION · APPROXIMATE<br>Tap the map to place a waypoint.</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -245,6 +245,7 @@ function geoInitMap(){
  document.getElementById('geo-mini-wrap').addEventListener('click',geoOpenMap);
  document.getElementById('geo-map-toggle').addEventListener('click',geoOpenMap);
  document.getElementById('geo-map-close').addEventListener('click',geoCloseMap);
+ document.getElementById('geo-map-recenter').addEventListener('click',()=>{const p=geoPlayerLatLon();geoMapState.full.setView([p.lat,p.lon],Math.max(geoMapState.full.getZoom(),16))});
  geoMapState.full.on('click',e=>{
   const ll=e.latlng;geoMapState.waypointLatLon=ll;
   if(geoMapState.waypoint)geoMapState.full.removeLayer(geoMapState.waypoint);
@@ -461,11 +462,18 @@ async function loadWhitneyGeoWorld(){
   for(const building of buildingFeatures){try{geoBuildBuilding(building)}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',building.id,error)}}
   if(geoBuildings.length<800||roadBuildFailures>10||buildingBuildFailures>40)throw new Error('geographic geometry integrity threshold not met');
   const landmarkDefs=[[1582520846,'GAS+'],[585144720,'HENRY ST PUB'],[585144752,'MURAL SITE']];
+  geoMapState.landmarks.length=0;
   for(const def of landmarkDefs){
    const landmark=(data.landmarks||[]).find(x=>Number(x.id)===def[0]);
-   if(landmark&&landmark.geometry&&landmark.geometry.length)geoLabel(def[1],geoCentroid(landmark.geometry),10);
+   if(landmark&&landmark.geometry&&landmark.geometry.length){
+    const p=geoCentroid(landmark.geometry);geoLabel(def[1],p,10);
+    const ll=geoToLatLon(p.x,p.z);geoMapState.landmarks.push({...ll,label:def[1]});
+    if(geoMapState.full)window.L.circleMarker([ll.lat,ll.lon],{radius:6,color:'#fff',weight:1,fillColor:'#d79a2b',fillOpacity:1}).bindTooltip(def[1]).addTo(geoMapState.full);
+   }
   }
   geoLabel('NS-28 OVERPASS',geoLocal({lat:46.1513819,lon:-60.18157}),10);
+  geoMapState.landmarks.push({lat:46.1513819,lon:-60.18157,label:'NS-28 OVERPASS'});
+  if(geoMapState.full)window.L.circleMarker([46.1513819,-60.18157],{radius:6,color:'#fff',weight:1,fillColor:'#d79a2b',fillOpacity:1}).bindTooltip('NS-28 OVERPASS').addTo(geoMapState.full);
   const poles=(data.landmarks||[]).filter(x=>x.feature==='power-pole');
   const poleMat=mat(0x5d5040,{roughness:.95});
   for(const pole of poles){const p=geoLocal(pole.geometry[0]);const mesh=new T.Mesh(new T.CylinderGeometry(.09,.15,8,7),poleMat);mesh.position.set(p.x,4,p.z);mesh.castShadow=true;geoGroup.add(mesh);mesh.userData={source:'OSM pole node',osmId:pole.id,heightSource:'estimated 8m'};}
