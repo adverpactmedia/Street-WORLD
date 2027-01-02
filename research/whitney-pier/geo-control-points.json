@@ -311,5 +311,25 @@
       "source": "CBRM Downtown Whitney Pier 1:3,000 property-boundary map",
       "status": "no named OSM way found in the archived 262-road extract; exact matching road geometry not yet identified"
     }
+  ],
+  "orthophotoSources": [
+    {
+      "name": "Nova Scotia Orthophotomap Database (NSODB) 10K MapServer",
+      "url": "https://nsgiwa.novascotia.ca/arcgis/rest/services/BASE/BASE_NSODB_10k_UT83/MapServer",
+      "description": "Official provincial current 1:10,000 colour aerial photography map service.",
+      "status": "service identified; direct area export returned HTTP 500; no raster downloaded or georeferenced"
+    },
+    {
+      "name": "GeoNOVA Base Mapping",
+      "url": "https://geonova.novascotia.ca/base-mapping",
+      "description": "Provincial base mapping and orthophoto information; 20 cm imagery described.",
+      "status": "data source identified; access/licence and local coverage need confirmation"
+    },
+    {
+      "name": "CBRM Downtown Whitney Pier map",
+      "url": "https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf",
+      "description": "1:3,000 aerial/property-boundary map for street-name and parcel cross-checking.",
+      "status": "visual reference only; not georeferenced raster"
+    }
   ]
 }
