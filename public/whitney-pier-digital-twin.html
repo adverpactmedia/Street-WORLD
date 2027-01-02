@@ -9,7 +9,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#17242c;color:#fff;font:14px system-ui,sans-serif}
 canvas{position:fixed;inset:0;touch-action:none;display:block}
 #ui{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0d1a22cc;display:flex;gap:10px;align-items:center}
-#ui input{flex:1}button{padding:10px;border:0;border-radius:6px;background:#1f5c45;color:#fff}
+#ui input{flex:1}button{padding:10px;border:0;border-radius:6px;background:#1f5c45;color:#fff}#run{min-width:48px;touch-action:none}#run.active{background:#a66b1d}
 #startup-status{position:fixed;right:12px;top:48px;z-index:20;max-width:min(360px,calc(100vw - 24px));padding:9px 12px;border:1px solid #d5c7a2;border-radius:7px;background:#101b2bee;color:#fff;font:12px/1.45 system-ui;box-shadow:0 2px 12px #0008}#startup-status[hidden]{display:none}
 p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3px #000}
 #geo-mini-wrap{position:fixed;left:12px;bottom:94px;width:156px;height:156px;z-index:8;border:2px solid #e8e5d9;border-radius:50%;overflow:hidden;background:#101820;box-shadow:0 3px 16px #000a}
@@ -30,7 +30,7 @@ p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3p
 </style></head><body>
 <p><span id="hud">Drag up to drive, down to brake, sideways to steer.</span><br>Estimated from screenshots, not surveyed.</p>
 <div id="startup-status" role="status" aria-live="polite">Starting Whitney Pier…</div>
-<div id="ui"><label for="t">Time</label><input id="t" type="range" min="7" max="20" step="0.25" value="13"><button id="mode">Walk</button><button id="w">Cloudy</button></div>
+<div id="ui"><label for="t">Time</label><input id="t" type="range" min="7" max="20" step="0.25" value="13"><button id="mode">Walk</button><button id="run" type="button" aria-label="Hold to run">RUN</button><button id="w">Cloudy</button></div>
 <div id="geo-mini-wrap" title="Tap to expand world map"><div id="geo-mini"></div></div>
 <button id="geo-world-toggle" type="button">GEOGRAPHIC WORLD</button><button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
 <div id="geo-map-overlay" hidden aria-label="World map">
@@ -505,6 +505,7 @@ let yaw=0,drag=null,mx=0,my=0;const pos=new T.Vector3(2.4,7.7,120),el=R.domEleme
 el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
 el.onpointermove=e=>{if(drag){mx=clip(e.clientX-drag[0]);my=clip(e.clientY-drag[1])}};
 el.onpointerup=el.onpointercancel=()=>{drag=null;mx=my=0};
+let sprinting=false;const runButton=document.getElementById('run');runButton.onpointerdown=e=>{e.preventDefault();sprinting=true;runButton.classList.add('active');runButton.setPointerCapture(e.pointerId)};runButton.onpointerup=runButton.onpointercancel=()=>{sprinting=false;runButton.classList.remove('active')};
 const keys={};
 onkeydown=e=>{
  keys[e.key]=1;
@@ -621,7 +622,7 @@ const clock=new T.Clock();
 R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
  const steer=mx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),gas=-my+(keys.ArrowUp||0)-(keys.ArrowDown||0);
  if(driving){speed=T.MathUtils.clamp(speed+gas*9*dt,-5,22);speed*=1-dt*(gas?.15:.6);yaw-=steer*dt*1.1*T.MathUtils.clamp(speed/6,-1,1);if(!drag)yaw*=1-dt*.5}else yaw-=steer*dt*1.6;
- const v=(driving?speed:gas*5)*dt,lim=driving?5:8.8;
+ const footSpeed=(sprinting||keys.Shift)?4.6:2.8;const v=(driving?speed:gas*footSpeed)*dt,lim=driving?5:8.8;
  if(geoMode){const nx=pos.x-Math.sin(yaw)*v,nz=pos.z-Math.cos(yaw)*v;if(geoCanOccupy(nx,nz,driving?1.55:.38)){pos.x=geoClamp(nx,geoBounds.minX+5,geoBounds.maxX-5);pos.z=geoClamp(nz,geoBounds.minZ+5,geoBounds.maxZ-5)}else speed=0;pos.y=driving?1.35:1.7;}
  else{pos.x=T.MathUtils.clamp(pos.x-Math.sin(yaw)*v,-lim,lim);pos.z=T.MathUtils.clamp(pos.z-Math.cos(yaw)*v,-360,180);pos.y=(driving?1.35:1.7)+hill(pos.z)}
  action(dt,now,steer);
