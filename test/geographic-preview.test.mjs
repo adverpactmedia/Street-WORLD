@@ -94,3 +94,21 @@ test('procedural canvas textures call fillRect with all four required arguments'
   assert.doesNotMatch(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*2\)/);
   assert.doesNotMatch(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*3\)/);
 });
+
+test('original Victoria Road baseline remains the default playable world after geographic data loads', () => {
+  assert.match(preview, /const geoLegacyWorldObjects=S\.children\.filter\(o=>!geoPreserved\.has\(o\)&&o!==geoGroup\)/);
+  assert.match(preview, /geoGroup\.visible=false;geoMode=false;geoWorldReady=true/);
+  assert.match(preview, /Original baseline remains active/);
+  assert.doesNotMatch(preview, /traffic\.length=0;people\.forEach\(p=>p\.g\.visible=false\)/);
+  assert.match(preview, /geoLegacyWorldObjects\.forEach\(o=>o\.visible=false\)/);
+  assert.match(preview, /geoLegacyWorldObjects\.forEach\(o=>o\.visible=true\)/);
+});
+
+test('baseline and geographic worlds have explicit reversible controls and preserve map tracking', () => {
+  assert.match(preview, /id="geo-world-toggle"/);
+  assert.match(preview, /function geoSetWorldMode\(useGeo\)/);
+  assert.match(preview, /geoBaselineToGeo\(pos\.x,pos\.z\)/);
+  assert.match(preview, /geoGeoToBaseline\(pos\.x,pos\.z\)/);
+  assert.match(preview, /geo-world-toggle.*addEventListener\('click'/s);
+  assert.match(preview, /e\.key\.toLowerCase\(\)==='g'/);
+});
