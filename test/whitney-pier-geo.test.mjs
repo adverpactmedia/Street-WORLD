@@ -53,9 +53,9 @@ test('unresolved facade, elevation, welcome sign, tree and utility data remain e
 
 test('OSM API requests road, building, multipolygon, railway and power source geometry', () => {
   assert.ok(server.includes('relation[\\"type\\"=\\"multipolygon\"][\\"building\\"]'));
-  assert.ok(server.includes('way[\\"railway\\"]'));
-  assert.ok(server.includes('way[\\"power\\"]'));
-  assert.ok(server.includes('node[\\"power\\"=\\"pole\\"]'));
+  assert.ok(server.includes('way["railway"]'));
+  assert.ok(server.includes('way["power"]'));
+  assert.ok(server.includes('node["power"="pole"]'));
   assert.ok(server.includes('buildingRelations'));
   assert.ok(server.includes('railways'));
   assert.ok(server.includes('landmarks'));
