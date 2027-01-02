@@ -236,10 +236,10 @@ function geoInitMap(){
  const L=window.L,player=geoPlayerLatLon(),tile='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
  geoMapState.mini=L.map('geo-mini',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false}).setView([player.lat,player.lon],17);
  L.tileLayer(tile,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(geoMapState.mini);
- geoMapState.miniPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(yaw*180/Math.PI),interactive:false}).addTo(geoMapState.mini);
+ geoMapState.miniPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(-yaw*180/Math.PI),interactive:false}).addTo(geoMapState.mini);
  geoMapState.full=L.map('geo-map-canvas',{zoomControl:true,attributionControl:true,minZoom:12,maxZoom:20}).setView([player.lat,player.lon],15);
  L.tileLayer(tile,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(geoMapState.full);
- geoMapState.fullPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(yaw*180/Math.PI),zIndexOffset:1000}).bindTooltip('Your approximate position').addTo(geoMapState.full);
+ geoMapState.fullPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(-yaw*180/Math.PI),zIndexOffset:1000}).bindTooltip('Your approximate position').addTo(geoMapState.full);
  for(const p of geoMapState.landmarks)L.circleMarker([p.lat,p.lon],{radius:6,color:'#fff',weight:1,fillColor:'#d79a2b',fillOpacity:1}).bindTooltip(p.label).addTo(geoMapState.full);
  geoMapState.mini.on('click',geoOpenMap);
  document.getElementById('geo-mini-wrap').addEventListener('click',geoOpenMap);
@@ -263,7 +263,7 @@ function geoOpenMap(){
 function geoCloseMap(){document.getElementById('geo-map-overlay').hidden=true}
 function geoUpdateMap(){
  if(!geoMapState.mini||!geoMapState.full)return;
- const p=geoPlayerLatLon(),ll=[p.lat,p.lon],icon=geoMapIcon(yaw*180/Math.PI);
+ const p=geoPlayerLatLon(),ll=[p.lat,p.lon],icon=geoMapIcon(-yaw*180/Math.PI);
  geoMapState.miniPlayer.setLatLng(ll);geoMapState.miniPlayer.setIcon(icon);
  geoMapState.fullPlayer.setLatLng(ll);geoMapState.fullPlayer.setIcon(icon);
  const center=geoMapState.mini.getCenter();
