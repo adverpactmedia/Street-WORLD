@@ -555,6 +555,7 @@ function geoSetWorldMode(useGeo){
   const mapped=geoBaselineToGeo(pos.x,pos.z);
   geoLegacyWorldObjects.forEach(o=>o.visible=false);
   geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  const t=geoBaselineTransform;geoBaselineDecorGroup.scale.setScalar(t.scale);geoBaselineDecorGroup.rotation.y=t.angle;geoBaselineDecorGroup.position.set(t.tx,0,t.tz);
   geoGroup.visible=true;geoMode=true;pos.set(mapped.x,1.7,mapped.z);yaw=GEO_INITIAL_YAW;
   R.shadowMap.enabled=false;
   startupMessage('Whitney Pier geographic world · mapped roads and building footprints active.');
