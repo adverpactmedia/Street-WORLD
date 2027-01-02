@@ -318,7 +318,7 @@ function spawnCar() {
   let route;
   if (ok.length) route = pick(ok).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
   else {
-    const mappedRoute = world3d.randomRoadRoute(P.lat, P.lon);
+    const mappedRoute = world3d.randomRoadRoute(P.lat, P.lon, 35);
     if (mappedRoute) route = mappedRoute;
   }
   if (!route) {
@@ -328,7 +328,8 @@ function spawnCar() {
       return { lat: p.lat, lon: p.lon, id: `traffic-${Math.random()}`, t: i };
     });
   }
-  const idx = Math.floor(rnd(0, route.length - 1));
+  // Spawn each vehicle at the route point nearest the player so it is reachable at game start.
+  const idx = route.reduce((best, point, i) => distM(P, point) < distM(P, route[best]) ? i : best, 0);
   const typeRoll = Math.random(); const type = typeRoll < 0.68 ? 'civilian' : typeRoll < 0.91 ? 'police' : 'military';
   const sprite = makeCar(type); sprite.renderOrder = 5; scene.add(sprite);
   cars.push({ id: Math.random().toString(36).slice(2), route, idx, dir: Math.random() < 0.5 ? 1 : -1, frac: 0, sprite, type, stolen: false, lat: route[idx].lat, lon: route[idx].lon });
