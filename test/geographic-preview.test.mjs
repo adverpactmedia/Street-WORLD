@@ -39,6 +39,14 @@ test('geographic world uses textured roads, estimated sidewalks and shared detai
   assert.match(preview, /groundTexture.repeat.set/);
 });
 
+test('baseline procedural vegetation is retained and aligned through mapped landmarks', () => {
+  assert.match(preview, /geoBaselineDecorGroup/);
+  assert.match(preview, /baseline procedural vegetation/);
+  assert.match(preview, /realGas=geoLocal/);
+  assert.match(preview, /realPub=geoLocal/);
+  assert.match(preview, /grass\.count=Math\.min\(grass\.count,24000\)/);
+});
+
 test('original baseline time, weather and lighting controls remain in the geographic preview', () => {
   assert.match(preview, /const skies=/);
   assert.match(preview, /function weather/);
