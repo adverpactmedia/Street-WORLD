@@ -367,6 +367,12 @@ function geoBuildRoad(road){
  }
 }
 const geoBuildingPalette=[0x89857d,0x9a9388,0x777c7c,0x8b8178,0x77736d,0x9a9991];
+const geoBuildingMaterials=geoBuildingPalette.map((colour,i)=>{
+ const wallTexture=geoMakeTexture('#'+colour.toString(16).padStart(6,'0'),'wall',i+1);
+ const roofTexture=geoMakeTexture('#34383a','roof',i+7);
+ wallTexture.repeat.set(1,2);roofTexture.repeat.set(2,2);
+ return [new T.MeshStandardMaterial({map:roofTexture,roughness:.96}),new T.MeshStandardMaterial({map:wallTexture,roughness:.9})];
+});
 function geoBuildBuilding(b){
  const ring=b.geometry||[];if(ring.length<4)return;
  const outer=ring.map(geoLocal),holes=(b.innerRings||[]).filter(h=>h.length>=4).map(h=>h.map(geoLocal));
@@ -376,14 +382,9 @@ function geoBuildBuilding(b){
  const tags=b.tags||{},heightTag=parseFloat(b.height||tags.height),levels=parseFloat(b.levels||tags['building:levels']);
  const height=Number.isFinite(heightTag)&&heightTag>1?heightTag:(Number.isFinite(levels)&&levels>0?levels*3.1:6.2);
  const id=Number(b.id)||0,colour=geoBuildingPalette[Math.abs(id)%geoBuildingPalette.length];
- const wallTexture=geoMakeTexture('#'+colour.toString(16).padStart(6,'0'),'wall',id||1);
- const roofTexture=geoMakeTexture('#34383a','roof',id||7);
- wallTexture.repeat.set(1,Math.max(1,height/3.5));roofTexture.repeat.set(2,2);
- const wallMaterial=new T.MeshStandardMaterial({map:wallTexture,roughness:.9});
- const roofMaterial=new T.MeshStandardMaterial({map:roofTexture,roughness:.96});
  const geometry=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:1});
  geometry.rotateX(-Math.PI/2);
- const mesh=new T.Mesh(geometry,[roofMaterial,wallMaterial]);mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
+ const mesh=new T.Mesh(geometry,geoBuildingMaterials[paletteIndex]);mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
  mesh.userData={source:'OpenStreetMap',osmId:b.id,osmType:b.osmType||'way',name:b.name||tags.name||'',heightMetres:height,heightSource:Number.isFinite(heightTag)&&heightTag>1?'OSM height':Number.isFinite(levels)&&levels>0?'OSM levels':'estimated default 6.2m',materialSource:tags['building:material']||tags.material||'unknown'};
  geoGroup.add(mesh);
  const xs=outer.map(p=>p.x),zs=outer.map(p=>p.z);
