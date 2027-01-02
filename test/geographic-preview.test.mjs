@@ -126,5 +126,5 @@ test('archived railway ways render as 3D track geometry rather than metadata onl
   assert.match(preview, /new T\.InstancedMesh\(new T\.BoxGeometry\(2\.55,\.14,\.22\)/);
   assert.match(preview, /new T\.TubeGeometry\(curve/);
   assert.match(preview, /railwaysBuilt/);
-  assert.match(preview, /Sydney Coal Railway/);
+  assert.match(preview, /bridgeRailwayWayId:162493660/);
 });
