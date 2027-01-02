@@ -10,6 +10,7 @@ const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const world = fs.readFileSync(path.join(root, 'public/js/world3d.js'), 'utf8');
 const snapshot = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/osm-base.geojson'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/osm-base-manifest.json'), 'utf8'));
+const geoAudit = fs.readFileSync(path.join(root, 'tools/audit-whitney-pier-geo.mjs'), 'utf8');
 
 test('Whitney Pier geographic origin is on the mapped Victoria Road feature extent', () => {
   const p = controls.recommendedSpawn;
@@ -67,6 +68,13 @@ test('road graph is connected apart from one separate unnamed track and all buil
   assert.deepEqual(components, [1365,53]);
   assert.deepEqual(controls.roadGraphAudit.isolatedComponent.osmWayId, 162493385);
   assert.equal(controls.roadGraphAudit.mainComponent.ways, 261);
+});
+
+test('live geographic audit reports the connected street network and isolated track separately', () => {
+  assert.match(geoAudit, /mainRoadNetworkConnected/);
+  assert.match(geoAudit, /isolatedComponentIsNonStreetTrack/);
+  assert.match(geoAudit, /graph\.components/);
+  assert.match(geoAudit, /162493385/);
 });
 
 test('GAS+, Henry St Pub, mural building and bridge have source-backed OSM anchors', () => {
