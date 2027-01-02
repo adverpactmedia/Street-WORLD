@@ -19,6 +19,12 @@ test('Whitney Pier geographic origin is on the mapped Victoria Road feature exte
   assert.equal(controls.projectArea.osmWayId, 162492933);
 });
 
+test('recommended spawn is snapped to the Victoria Road centreline', () => {
+  assert.equal(controls.roadSnappedSpawn.osmWayId, 162492933);
+  assert.ok(controls.roadSnappedSpawn.offsetFromCenterlineMetres < 0.01);
+  assert.ok(Math.abs(controls.roadSnappedSpawn.initialHeadingDegrees - 29.7381) < 0.001);
+});
+
 test('expanded OSM coverage includes the named street network and full source counts', () => {
   assert.equal(controls.dataCoverage.counts.roadSegments, 262);
   assert.equal(controls.dataCoverage.counts.uniqueNamedRoads, 60);
