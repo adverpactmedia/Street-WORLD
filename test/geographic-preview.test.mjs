@@ -18,7 +18,7 @@ test('map tracks approximate player coordinates and supports waypoint placement'
   assert.match(preview, /function geoPlayerLatLon/);
   assert.match(preview, /geoMapState.miniPlayer.setLatLng/);
   assert.match(preview, /geoMapState.fullPlayer.setLatLng/);
-  assert.match(preview, /geoMapState.full.on('click'/);
+  assert.match(preview, /geoMapState\.full\.on\('click'/);
   assert.match(preview, /straight-line distance/);
   assert.match(preview, /APPROXIMATE/);
 });
