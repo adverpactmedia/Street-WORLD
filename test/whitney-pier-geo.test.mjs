@@ -96,6 +96,25 @@ test('archived OSM snapshot contains the four target geographic anchors', () => 
   for (const id of [1582520844,1582520846,585144720,585144752,162492894,162493660]) assert.ok(ids.has(id), String(id));
 });
 
+test('Victoria Road overpass geometry intersects the mapped Sydney Coal Railway', () => {
+  const bridge = snapshot.features.find(f => Number(f.properties.osm_id) === 162492894);
+  const railway = snapshot.features.find(f => Number(f.properties.osm_id) === 162493660);
+  assert.ok(bridge && railway);
+  assert.equal(bridge.properties.source_tags.bridge, 'yes');
+  assert.equal(bridge.properties.source_tags.layer, '1');
+  const orient = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const on = (a,b,p) => p[0]>=Math.min(a[0],b[0])-1e-9&&p[0]<=Math.max(a[0],b[0])+1e-9&&p[1]>=Math.min(a[1],b[1])-1e-9&&p[1]<=Math.max(a[1],b[1])+1e-9;
+  const intersects = (a,b,c,d) => {
+    const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+    if (((o1<0&&o2>0)||(o1>0&&o2<0))&&((o3<0&&o4>0)||(o3>0&&o4<0))) return true;
+    return (Math.abs(o1)<1e-9&&on(a,b,c))||(Math.abs(o2)<1e-9&&on(a,b,d))||(Math.abs(o3)<1e-9&&on(c,d,a))||(Math.abs(o4)<1e-9&&on(c,d,b));
+  };
+  const a=bridge.geometry.coordinates,b=railway.geometry.coordinates;
+  let crossing=false;
+  for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)if(intersects(a[i-1],a[i],b[j-1],b[j]))crossing=true;
+  assert.ok(crossing, 'bridge way must intersect the railway geometry');
+});
+
 test('server serves the archived Whitney Pier snapshot inside its geographic bounds', () => {
   assert.ok(server.includes('osm-base.geojson'));
   assert.ok(server.includes('getWhitneySnapshotData'));
