@@ -31,6 +31,13 @@ Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 
 The OSM extract is archived in research/whitney-pier/osm-base.geojson with its counts and provenance in osm-base-manifest.json. The browser API serves this deterministic snapshot while the player remains inside its bounds; outside that area it falls back to live Overpass. Road tags include source references such as NRCan CanVec. The 939 building rings pass closure checks, but closure alone does not establish parcel alignment, facade accuracy, roof form or measured height.
 
+## Street-name reconciliation against the CBRM map
+
+The 1:3,000 CBRM map and local parish records expose two OSM naming discrepancies:
+- OSM way 162492228 is tagged Middle Street, but the 2017 Galicia Street naming bulletin documents the change from Middle Street to Galicia Street at Wesley Street. The renderer now displays Galicia Street while retaining the original OSM source tag.
+- OSM ways 162492705, 162492706, 162492707 and 162492708 are tagged Summitt Street. The CBRM map spells this Summit Street. The renderer displays Summit Street and retains the OSM spelling in source metadata.
+- Francis Street appears on the CBRM map but no named OSM way for it was found in the archived extract. Its exact geometry remains unresolved and is an acceptance blocker.
+
 ## Named landmarks now tied to mapped geometry
 
 - **Canadian Tire Gas+ — 610 Victoria Road.** Fuel-area way 1582520846 and associated building way 1582520844. The site footprint is georeferenced. Exact pump/island arrangement, signage and facade details remain unverified.
@@ -76,7 +83,7 @@ Completed in this branch:
 
 Still required:
 - Run the live npm run audit:geo against the updated endpoint.
-- Verify road graph connectivity and junctions; the bridge/rail intersection is now confirmed from intersecting OSM way geometries.
+- Verify road graph connectivity and junctions; the bridge/rail intersection is now confirmed from intersecting OSM way geometries. Identify the exact Francis Street geometry shown on the CBRM map.
 - Compare all footprints and road edges against licensed provincial orthophoto/NS Topographic Database data.
 - Obtain building heights/roof forms from authoritative elevation data or measured image reconstruction.
 - Establish mural facade, welcome signs, tree positions and complete utility infrastructure from current street-level evidence.
