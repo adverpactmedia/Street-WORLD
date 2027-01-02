@@ -31,6 +31,21 @@ Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 
 The OSM extract is archived in research/whitney-pier/osm-base.geojson with its counts and provenance in osm-base-manifest.json. The browser API serves this deterministic snapshot while the player remains inside its bounds; outside that area it falls back to live Overpass. Road tags include source references such as NRCan CanVec. The 939 building rings pass closure checks, but closure alone does not establish parcel alignment, facade accuracy, roof form or measured height.
 
+## Additive driving preview
+
+An additive preview is available at /whitney-pier-digital-twin.html. It retains the improved baseline's one-thumb driving/walking controls, time/weather controls and camera experience, but loads the archived OSM road network and building footprints at their mapped WGS84 positions. The original public/index.html and canonical Victoria Road, Whitney Pier.html remain unchanged.
+
+The preview currently:
+- Renders the 262 OSM road ways and 939 closed building footprints from the archived snapshot.
+- Uses OSM lane counts/surface tags where present; road widths fall back to estimates where absent.
+- Uses mapped building footprints and multipolygon holes; because height tags are absent, it uses a clearly recorded 6.2 m default estimate for unmeasured buildings.
+- Labels the mapped GAS+ site, Henry St Pub building, mural building location and NS-28 bridge crossing.
+- Adds the three mapped utility pole locations and mapped power-line geometry; pole and wire heights are estimates.
+- Adds generic moving vehicles along the mapped Victoria Road segment.
+- Prevents movement through building footprints and confines movement to the snapshot bounds.
+
+It does not yet depict the actual mural artwork, welcome signs, a complete tree inventory, accurate façade/roof materials, measured building heights, or the elevated overpass deck. The overpass is horizontally georeferenced but remains vertically unverified. This is a geographic validation preview, not the finished photorealistic digital twin.
+
 ## Street-name reconciliation against the CBRM map
 
 The 1:3,000 CBRM map and local parish records expose two OSM naming discrepancies:
@@ -63,8 +78,9 @@ No building multipolygon relations were returned. The server now requests and pr
 
 1. CBRM Downtown Whitney Pier property-boundary aerial map, scale 1:3,000: https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf
 2. GeoNOVA Base Mapping describes provincial topographic mapping and 20 cm orthophoto imagery: https://geonova.novascotia.ca/base-mapping
-3. GeoNOVA DataLocator states that orthophoto GeoTIFF/mrSID products may require ordering and a restricted data-use licence: https://nsgi.novascotia.ca/datalocator/indexing/
-4. CBRM mapping requests/contact: https://www.cbrm.mwvdev.info/mapping.html
+3. The provincial NSODB 10K Orthophotos ArcGIS service describes its imagery as the most current provincial 1:10,000 colour aerial photography resource series and exposes a cached map service: https://nsgiwa.novascotia.ca/arcgis/rest/services/BASE/BASE_NSODB_10k_UT83/MapServer. A direct export attempt for this area returned HTTP 500, so no orthophoto raster has been acquired or overlaid yet.
+4. GeoNOVA DataLocator states that orthophoto GeoTIFF/mrSID products may require ordering and a restricted data-use licence: https://nsgi.novascotia.ca/datalocator/indexing/
+5. CBRM mapping requests/contact: https://www.cbrm.mwvdev.info/mapping.html
 
 The CBRM PDF is useful for visual cross-checking but is not a georeferenced orthophoto source file. Do not stretch it over the world and call the result surveyed.
 
