@@ -402,6 +402,25 @@ function geoLabel(text,p,y=9){
  const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
  sprite.position.set(p.x,y,p.z);sprite.scale.set(18,3.4,1);geoGroup.add(sprite);return sprite;
 }
+function geoBuildGasStationDetail(data){
+ const fuel=(data.landmarks||[]).find(x=>Number(x.id)===1582520846);
+ if(!fuel||!fuel.geometry||fuel.geometry.length<4)return;
+ const p=geoCentroid(fuel.geometry),pts=fuel.geometry.map(geoLocal),xs=pts.map(q=>q.x),zs=pts.map(q=>q.z);
+ const width=Math.min(11,(Math.max(...xs)-Math.min(...xs))*.62),depth=Math.min(8,(Math.max(...zs)-Math.min(...zs))*.62);
+ const group=new T.Group();group.position.set(p.x,0,p.z);geoGroup.add(group);
+ const canopy=new T.Mesh(new T.BoxGeometry(width,.28,depth),white);canopy.position.y=4.8;canopy.castShadow=true;canopy.receiveShadow=true;group.add(canopy);
+ const fascia=new T.Mesh(new T.BoxGeometry(width+.2,.42,.24),red);fascia.position.set(0,4.48,depth/2);group.add(fascia);
+ const roof=new T.Mesh(new T.BoxGeometry(width+.35,.14,depth+.35),white);roof.position.y=5.02;roof.castShadow=true;group.add(roof);
+ for(const x of [-1,1])for(const z of [-1,1]){const post=new T.Mesh(new T.BoxGeometry(.18,4.6,.18),white);post.position.set(x*(width/2-.35),2.35,z*(depth/2-.35));post.castShadow=true;group.add(post)}
+ for(const x of [-2.2,2.2]){
+  const pump=new T.Group();pump.position.set(x,.1,0);group.add(pump);
+  const base=new T.Mesh(new T.BoxGeometry(.9,1.45,.72),white);base.position.y=.82;base.castShadow=true;pump.add(base);
+  const display=new T.Mesh(new T.BoxGeometry(.58,.34,.055),dark);display.position.set(0,1.22,.39);pump.add(display);
+  const screen=new T.Mesh(new T.BoxGeometry(.5,.18,.06),glass);screen.position.set(0,1.23,.43);pump.add(screen);
+  const cap=new T.Mesh(new T.BoxGeometry(.95,.12,.78),red);cap.position.y=1.58;pump.add(cap);
+ }
+ group.userData={source:'procedural reconstruction anchored to OSM fuel-site polygon',dimensionsSource:'estimated from mapped site footprint',notSurveyed:true};
+}
 function geoPathLength(points){let total=0;for(let i=1;i<points.length;i++)total+=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);return total}
 function geoSamplePath(points,distance){
  let remain=distance;
@@ -462,6 +481,7 @@ async function loadWhitneyGeoWorld(){
   const buildingFeatures=[...(data.buildings||[]),...(data.buildingRelations||[]).flatMap(r=>(r.outerRings||[]).map(ring=>({id:r.id,osmType:'relation',building:r.building,name:r.name,tags:r.tags,geometry:ring,innerRings:r.innerRings||[]})))];
   for(const building of buildingFeatures){try{geoBuildBuilding(building)}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',building.id,error)}}
   if(geoBuildings.length<800||roadBuildFailures>10||buildingBuildFailures>40)throw new Error('geographic geometry integrity threshold not met');
+  geoBuildGasStationDetail(data);
   const landmarkDefs=[[1582520846,'GAS+'],[585144720,'HENRY ST PUB'],[585144752,'MURAL SITE']];
   geoMapState.landmarks.length=0;
   for(const def of landmarkDefs){
