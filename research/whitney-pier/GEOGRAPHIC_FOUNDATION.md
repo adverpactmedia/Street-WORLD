@@ -30,7 +30,7 @@ These are OSM/Nominatim references, not ground-survey control. Do not treat the 
 - Henry St. Pub building footprint and façade.
 - Mural facade, overpass deck/clearance, welcome signs, trees and utility infrastructure.
 
-## Acceptance gates (must pass before graphics work)
+## Local data audit\n\nWith the server running on port 3002, run:\n\n\`\`\`sh\nnpm run audit:geo\n\`\`\`\n\nThe audit queries the same local OSM endpoint used by the game, checks that Victoria Road and Henry Street are present, measures the Henry St. Pub reference point against the Victoria Road centreline, and reports road/building coverage. It is a data-presence and alignment check, not proof of surveyed accuracy.\n\n## Acceptance gates (must pass before graphics work)
 
 1. OSM query returns the Victoria Road way and named street segments around the spawn.
 2. The road network contains no disconnected gaps at way joins and no duplicate overlapping road strips.
