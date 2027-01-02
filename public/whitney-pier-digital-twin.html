@@ -2,6 +2,8 @@
 <title>Whitney Pier Digital Twin Preview</title>
 <meta name="claude:search" content="Geographic preview of Victoria Road and Whitney Pier using archived OpenStreetMap road and building geometry, with the original one-thumb driving and walking controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;overflow:hidden;background:#17242c;color:#fff;font:14px system-ui,sans-serif}
@@ -9,9 +11,31 @@ canvas{position:fixed;inset:0;touch-action:none;display:block}
 #ui{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0d1a22cc;display:flex;gap:10px;align-items:center}
 #ui input{flex:1}button{padding:10px;border:0;border-radius:6px;background:#1f5c45;color:#fff}
 p{position:fixed;left:12px;top:env(safe-area-inset-top,0px);text-shadow:0 1px 3px #000}
+#geo-mini-wrap{position:fixed;left:12px;bottom:94px;width:156px;height:156px;z-index:8;border:2px solid #e8e5d9;border-radius:50%;overflow:hidden;background:#101820;box-shadow:0 3px 16px #000a}
+#geo-mini{width:100%;height:100%;background:#27343b}
+#geo-mini .leaflet-control-attribution{display:none}
+#geo-map-toggle{position:fixed;right:12px;top:12px;z-index:9;background:#101b2b;color:#fff;border:1px solid #d5c7a2;padding:9px 13px;border-radius:7px;font-weight:800;letter-spacing:.04em}
+#geo-map-overlay{position:fixed;inset:0;z-index:40;background:#08131d}
+#geo-map-overlay[hidden]{display:none}
+#geo-map-canvas{position:absolute;inset:0}
+#geo-map-top{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#geo-map-top strong,#geo-map-top button{pointer-events:auto;background:#101b2bee;color:#fff;border:1px solid #d5c7a2;padding:9px 12px;border-radius:7px}
+#geo-map-status{position:absolute;left:12px;bottom:22px;z-index:1000;max-width:min(440px,calc(100vw - 24px));background:#07111dee;color:#fff;padding:10px 13px;border-radius:8px;font:12px/1.5 system-ui;box-shadow:0 2px 12px #0008}
+.geo-player-arrow{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:22px solid #f7f4e9;filter:drop-shadow(0 1px 3px #000);transform-origin:50% 70%}
+.geo-player-icon{background:transparent;border:0}
+.geo-waypoint{width:18px;height:18px;border:3px solid #fff;background:#e9a92a;border-radius:50%;box-shadow:0 0 0 5px #e9a92a55}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111c27;color:#fff}
+@media(max-width:600px){#geo-mini-wrap{width:118px;height:118px;left:8px;bottom:90px}#geo-map-toggle{top:8px;right:8px;font-size:11px}}
 </style></head><body>
 <p><span id="hud">Drag up to drive, down to brake, sideways to steer.</span><br>Estimated from screenshots, not surveyed.</p>
 <div id="ui"><label for="t">Time</label><input id="t" type="range" min="7" max="20" step="0.25" value="13"><button id="mode">Walk</button><button id="w">Cloudy</button></div>
+<div id="geo-mini-wrap" title="Tap to expand world map"><div id="geo-mini"></div></div>
+<button id="geo-map-toggle" type="button">WORLD MAP [M]</button>
+<div id="geo-map-overlay" hidden aria-label="World map">
+ <div id="geo-map-canvas"></div>
+ <div id="geo-map-top"><strong>WHITNEY PIER · WORLD MAP</strong><button id="geo-map-close" type="button">CLOSE [M]</button></div>
+ <div id="geo-map-status">PLAYER POSITION · APPROXIMATE<br>Tap the map to place a waypoint.</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 const T=THREE,R=new T.WebGLRenderer({antialias:true});
@@ -203,6 +227,52 @@ const geoLegacyWorldObjects=S.children.filter(o=>!geoPreserved.has(o));
 let geoBounds=null;
 const geoLocal=p=>({x:(p.lon-GEO_ORIGIN.lon)*111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180),z:-(p.lat-GEO_ORIGIN.lat)*110540});
 const geoClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const geoToLatLon=(x,z)=>({lat:GEO_ORIGIN.lat-z/110540,lon:GEO_ORIGIN.lon+x/(111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180))});
+const geoMapState={mini:null,full:null,miniPlayer:null,fullPlayer:null,waypoint:null,waypointLine:null,waypointLatLon:null,landmarks:[],lastMiniCenter:null};
+function geoPlayerLatLon(){return geoToLatLon(pos.x,pos.z)}
+function geoMapIcon(heading=0){return L.divIcon({className:'geo-player-icon',html:'<div class="geo-player-arrow" style="transform:rotate('+heading+'deg)"></div>',iconSize:[22,24],iconAnchor:[11,16]})}
+function geoInitMap(){
+ if(!window.L)return;
+ const L=window.L,player=geoPlayerLatLon(),tile='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+ geoMapState.mini=L.map('geo-mini',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false}).setView([player.lat,player.lon],17);
+ L.tileLayer(tile,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(geoMapState.mini);
+ geoMapState.miniPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(yaw*180/Math.PI),interactive:false}).addTo(geoMapState.mini);
+ geoMapState.full=L.map('geo-map-canvas',{zoomControl:true,attributionControl:true,minZoom:12,maxZoom:20}).setView([player.lat,player.lon],15);
+ L.tileLayer(tile,{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(geoMapState.full);
+ geoMapState.fullPlayer=L.marker([player.lat,player.lon],{icon:geoMapIcon(yaw*180/Math.PI),zIndexOffset:1000}).bindTooltip('Your approximate position').addTo(geoMapState.full);
+ for(const p of geoMapState.landmarks)L.circleMarker([p.lat,p.lon],{radius:6,color:'#fff',weight:1,fillColor:'#d79a2b',fillOpacity:1}).bindTooltip(p.label).addTo(geoMapState.full);
+ geoMapState.mini.on('click',geoOpenMap);
+ document.getElementById('geo-mini-wrap').addEventListener('click',geoOpenMap);
+ document.getElementById('geo-map-toggle').addEventListener('click',geoOpenMap);
+ document.getElementById('geo-map-close').addEventListener('click',geoCloseMap);
+ geoMapState.full.on('click',e=>{
+  const ll=e.latlng;geoMapState.waypointLatLon=ll;
+  if(geoMapState.waypoint)geoMapState.full.removeLayer(geoMapState.waypoint);
+  if(geoMapState.waypointLine)geoMapState.full.removeLayer(geoMapState.waypointLine);
+  geoMapState.waypoint=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="geo-waypoint"></div>',iconSize:[24,24],iconAnchor:[12,12]})}).bindTooltip('Waypoint').addTo(geoMapState.full);
+  geoMapState.waypointLine=L.polyline([[player.lat,player.lon],ll],{color:'#e9a92a',weight:3,dashArray:'7 7',opacity:.9}).addTo(geoMapState.full);
+  geoUpdateMap();
+ });
+ geoUpdateMap();
+}
+function geoOpenMap(){
+ document.getElementById('geo-map-overlay').hidden=false;
+ if(geoMapState.full){const p=geoPlayerLatLon();geoMapState.full.setView([p.lat,p.lon],Math.max(geoMapState.full.getZoom(),15));requestAnimationFrame(()=>geoMapState.full.invalidateSize())}
+}
+function geoCloseMap(){document.getElementById('geo-map-overlay').hidden=true}
+function geoUpdateMap(){
+ if(!geoMapState.mini||!geoMapState.full)return;
+ const p=geoPlayerLatLon(),ll=[p.lat,p.lon],icon=geoMapIcon(yaw*180/Math.PI);
+ geoMapState.miniPlayer.setLatLng(ll);geoMapState.miniPlayer.setIcon(icon);
+ geoMapState.fullPlayer.setLatLng(ll);geoMapState.fullPlayer.setIcon(icon);
+ const center=geoMapState.mini.getCenter();
+ if(!geoMapState.lastMiniCenter||geoMapState.mini.distance(center)>5){geoMapState.mini.panTo(ll,{animate:false});geoMapState.lastMiniCenter=geoMapState.mini.getCenter()}
+ if(geoMapState.waypointLatLon){
+  if(geoMapState.waypointLine)geoMapState.waypointLine.setLatLngs([ll,geoMapState.waypointLatLon]);
+  const d=geoMapState.full.distance(ll,geoMapState.waypointLatLon).toFixed(0);
+  document.getElementById('geo-map-status').textContent='PLAYER POSITION · APPROXIMATE · '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+' | WAYPOINT · '+d+' m straight-line distance';
+ }else document.getElementById('geo-map-status').textContent='PLAYER POSITION · APPROXIMATE · '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+' | Tap the map to place a waypoint.';
+}
 function geoInside(x,z,ring){
  let inside=false;
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -328,7 +398,13 @@ let yaw=0,drag=null,mx=0,my=0;const pos=new T.Vector3(2.4,7.7,120),el=R.domEleme
 el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
 el.onpointermove=e=>{if(drag){mx=clip(e.clientX-drag[0]);my=clip(e.clientY-drag[1])}};
 el.onpointerup=el.onpointercancel=()=>{drag=null;mx=my=0};
-const keys={};onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
+const keys={};
+onkeydown=e=>{
+ keys[e.key]=1;
+ if(e.key.toLowerCase()==='m'&&!e.repeat){e.preventDefault();document.getElementById('geo-map-overlay').hidden?geoOpenMap():geoCloseMap()}
+ if(e.key==='Escape')geoCloseMap();
+};
+onkeyup=e=>keys[e.key]=0;
 const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};onresize=size;size();
 
 async function loadWhitneyGeoWorld(){
@@ -392,4 +468,6 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),now=clock.elapse
  dust.rotation.y=Math.sin(now*.2)*.3;
  R.render(S,C)});
 loadWhitneyGeoWorld();
+geoInitMap();
+setInterval(geoUpdateMap,500);
 </script></body></html>
