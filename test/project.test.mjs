@@ -5,10 +5,10 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('all runtime entry points and new map module exist', () => {
-  for (const p of ['server.js','public/index.html','public/js/main.js','public/js/worldmap.js','tools/setup.mjs','tools/smoke-test.mjs']) assert.ok(fs.existsSync(path.join(root,p)), `missing ${p}`);
+  for (const p of ['server.js','public/index.html','public/gameplay.html','public/js/main.js','public/js/worldmap.js','tools/setup.mjs','tools/smoke-test.mjs']) assert.ok(fs.existsSync(path.join(root,p)), `missing ${p}`);
 });
 test('world map is wired into the playable frontend', () => {
-  const html=read('public/index.html'), main=read('public/js/main.js');
+  const html=read('public/gameplay.html'), main=read('public/js/main.js');
   assert.match(html,/id="worldmap"/); assert.match(html,/id="mapopen"/); assert.match(html,/leaflet\.js/);
   assert.match(main,/import \{ WorldMap \}/); assert.match(main,/new WorldMap/); assert.match(main,/KeyM/);
 });
@@ -39,7 +39,7 @@ test('story missions are sourced, fictionalized, and integrated into gameplay', 
   const main = read('public/js/main.js');
   assert.match(main, /fetch\('\/api\/missions'/);
   assert.match(main, /M\.stops/);
-  assert.match(read('public/index.html'), /id="mission-source"/);
+  assert.match(read('public/gameplay.html'), /id="mission-source"/);
 });
 
 test('server hardening includes bounded websocket inputs and origin checks', () => {
@@ -115,4 +115,15 @@ test('3D movement checks building obstruction and keeps vehicles near roads', ()
   assert.match(world, /isNearRoad\(/);
   assert.match(main, /world3d\.canOccupy\(next\.lat, next\.lon, radius\)/);
   assert.match(main, /!P\.car \|\| world3d\.isNearRoad/);
+});
+
+
+test('canonical Victoria Road baseline includes drive and walk controls', () => {
+  const baseline = read('Victoria Road, Whitney Pier.html');
+  assert.match(baseline, /id="mode"/);
+  assert.match(baseline, /mode\.onclick=\(\)=>\{driving=!driving/);
+  assert.match(baseline, /speed=T\.MathUtils\.clamp\(speed\+gas\*9\*dt,-5,22\)/);
+  assert.match(baseline, /Drag up to drive, down to brake, sideways to steer/);
+  assert.match(baseline, /ArrowUp/);
+  assert.match(baseline, /navigator\.vibrate/);
 });
