@@ -108,13 +108,13 @@ test('3D gameplay can start without a Mapillary access token', () => {
   assert.match(setup, /3D world works without it/);
 });
 
-test('3D movement checks building obstruction and keeps vehicles near roads', () => {
+test('3D movement blocks building footprints but allows free-roam driving beyond roads', () => {
   const world = read('public/js/world3d.js');
   const main = read('public/js/main.js');
   assert.match(world, /canOccupy\(/);
-  assert.match(world, /isNearRoad\(/);
+  assert.match(world, /circleIntersectsFootprint\(/);
   assert.match(main, /world3d\.canOccupy\(next\.lat, next\.lon, radius\)/);
-  assert.match(main, /!P\.car \|\| world3d\.isNearRoad/);
+  assert.doesNotMatch(main, /!P\.car \|\| world3d\.isNearRoad/);
 });
 
 
