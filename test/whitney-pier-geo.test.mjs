@@ -40,6 +40,7 @@ test('GAS+, Henry St Pub, mural building and bridge have source-backed OSM ancho
     assert.equal(p.osmId, osmId, id);
     assert.ok(Number.isFinite(p.lat) && Number.isFinite(p.lon), id);
     assert.ok(p.source.startsWith('https://'), id);
+    if (id === 'victoria-road-overpass') { assert.equal(p.attributes.crossingRailwayOsmId, 162493660); assert.ok(p.attributes.crossingPoint); }
   }
 });
 
