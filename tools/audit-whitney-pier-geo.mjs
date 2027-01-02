@@ -28,6 +28,16 @@ function nearestRoadDistance(point, roads, name) {
   }
   return Number.isFinite(best) ? Number(best.toFixed(2)) : null;
 }
+function segmentsIntersect(a,b,c,d) {
+  const p=local(a,origin),q=local(b,origin),r=local(c,origin),s=local(d,origin);
+  const cross=(u,v,w)=>(v.x-u.x)*(w.y-u.y)-(v.y-u.y)*(w.x-u.x);
+  const o1=cross(p,q,r),o2=cross(p,q,s),o3=cross(r,s,p),o4=cross(r,s,q);
+  return ((o1<=0&&o2>=0)||(o1>=0&&o2<=0))&&((o3<=0&&o4>=0)||(o3>=0&&o4<=0));
+}
+function polylinesIntersect(a,b) {
+  for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)if(segmentsIntersect(a[i-1],a[i],b[j-1],b[j]))return true;
+  return false;
+}
 function pointInRing(point, ring) {
   let inside = false;
   for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
@@ -70,6 +80,7 @@ const missingRoads=requiredRoads.filter(name=>!names.includes(name));
 const buildingIds=new Set(buildings.map(x=>Number(x.id)));
 const landmarkIds=new Set(landmarks.map(x=>Number(x.id)));
 const bridge=roads.find(x=>Number(x.id)===162492894);
+const bridgeRailway=railways.find(x=>Number(x.id)===162493660);
 const pubPoi=landmarks.find(x=>Number(x.id)===3499738426);
 const pubBuilding=buildings.find(x=>Number(x.id)===585144720);
 const gasBuilding=buildings.find(x=>Number(x.id)===1582520844);
@@ -93,6 +104,7 @@ const checks={
   henryPubPoiWithin8mOfMappedBuilding:pubNearFootprint,
   muralStoreFootprintPresent:!!muralBuilding,
   overpassBridgeWayPresent:!!bridge&&bridge.bridge==='yes'&&(bridge.layer==='1'||bridge.tags?.layer==='1'),
+  overpassCrossesMappedRailway:!!(bridge&&bridgeRailway&&polylinesIntersect(bridge.geometry,bridgeRailway.geometry)),
   railwayGeometryPresent:railways.length>0,
   powerInfrastructurePresent:power.length>0,
   buildingHeightEvidencePresent:heightTagged.length>0,
