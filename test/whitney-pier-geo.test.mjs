@@ -35,6 +35,40 @@ test('expanded OSM coverage includes the named street network and full source co
   }
 });
 
+test('road graph is connected apart from one separate unnamed track and all building rings close', () => {
+  const roads = snapshot.features.filter(f => f.properties.feature_class === 'road');
+  const buildings = snapshot.features.filter(f => f.properties.feature_class === 'building');
+  assert.equal(roads.length, 262);
+  assert.equal(buildings.length, 939);
+  for (const b of buildings) {
+    assert.equal(b.geometry.type, 'Polygon');
+    const ring = b.geometry.coordinates[0];
+    assert.deepEqual(ring[0], ring.at(-1));
+  }
+  const adjacency = new Map();
+  for (const road of roads) {
+    const ids = road.properties.osm_nodes || [];
+    for (const id of ids) if (!adjacency.has(String(id))) adjacency.set(String(id), new Set());
+    for (let i = 1; i < ids.length; i++) {
+      const a = String(ids[i-1]), b = String(ids[i]);
+      adjacency.get(a).add(b); adjacency.get(b).add(a);
+    }
+  }
+  const seen = new Set(), components = [];
+  for (const node of adjacency.keys()) if (!seen.has(node)) {
+    const stack = [node]; seen.add(node); let count = 0;
+    while (stack.length) {
+      const current = stack.pop(); count++;
+      for (const next of adjacency.get(current)) if (!seen.has(next)) { seen.add(next); stack.push(next); }
+    }
+    components.push(count);
+  }
+  components.sort((a,b) => b-a);
+  assert.deepEqual(components, [1365,53]);
+  assert.deepEqual(controls.roadGraphAudit.isolatedComponent.osmWayId, 162493385);
+  assert.equal(controls.roadGraphAudit.mainComponent.ways, 261);
+});
+
 test('GAS+, Henry St Pub, mural building and bridge have source-backed OSM anchors', () => {
   const expected = {
     'gas-plus-site': 1582520846,
