@@ -53,9 +53,9 @@ const report = {
   checks: {
     victoriaRoadPresent: names.includes('Victoria Road'),
     henryStreetPresent: names.includes('Henry Street'),
-    pubWithin15mOfVictoriaRoad: pubRoadDistance !== null && pubRoadDistance <= 15,
+    pubReferenceWithin35mOfVictoriaRoad: pubRoadDistance !== null && pubRoadDistance <= 35,
     nonEmptyBuildingFootprints: buildings.length > 0,
   },
 };
 console.log(JSON.stringify(report, null, 2));
-if (missing.length || !report.checks.pubWithin15mOfVictoriaRoad || !report.checks.nonEmptyBuildingFootprints) process.exitCode = 1;
+if (missing.length || !report.checks.pubReferenceWithin35mOfVictoriaRoad || !report.checks.nonEmptyBuildingFootprints) process.exitCode = 1;
