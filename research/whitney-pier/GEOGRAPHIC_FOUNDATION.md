@@ -12,7 +12,7 @@ Build the geographic substrate first. The improved standalone driving baseline i
 - Ground plane extent increased to 2,400 m to avoid clipping the wider data envelope.
 - Full connected OSM way geometries are retained by Overpass even where a way extends beyond the query bbox.
 
-## Archived OSM extract — 2027-01-02 00:53:54 UTC
+## Archived OSM extract — 2027-01-02 00:55:01 UTC
 
 Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 
