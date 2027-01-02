@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "title": "Whitney Pier geographic control points",
+  "coordinateReference": "WGS84 latitude/longitude (EPSG:4326); local rendering coordinates derived from the selected origin.",
+  "sourceAttribution": "OpenStreetMap contributors, ODbL 1.0. Geocoding results from Nominatim; locations are reference anchors, not survey control.",
+  "retrievedAt": "2027-01-02",
+  "projectArea": {
+    "name": "Victoria Road / NS-28, Whitney Pier, Sydney, Nova Scotia",
+    "osmWayId": 162492933,
+    "osmWayType": "way",
+    "representativePoint": {
+      "lat": 46.1551961,
+      "lon": -60.1827915
+    },
+    "boundingBox": {
+      "south": 46.1520721,
+      "north": 46.1578355,
+      "west": -60.1850739,
+      "east": -60.1814947
+    },
+    "confidence": "high for road identity and approximate mapped extent; centreline vertices still require full-way geometry validation"
+  },
+  "recommendedSpawn": {
+    "lat": 46.1551961,
+    "lon": -60.1827915,
+    "name": "Victoria Road, Whitney Pier (NS-28)",
+    "reason": "Nominatim representative point for OSM way 162492933; replaces the Whitney Pier suburb centroid currently used as the game spawn."
+  },
+  "anchors": [
+    {
+      "id": "henry-st-pub",
+      "name": "Henry St. Pub",
+      "type": "amenity",
+      "osmType": "node",
+      "osmId": 3499738426,
+      "lat": 46.155427,
+      "lon": -60.1827745,
+      "address": "722 Victoria Road",
+      "source": "https://nominatim.openstreetmap.org/search?q=722%20Victoria%20Road%2C%20Whitney%20Pier%2C%20Sydney%2C%20Nova%20Scotia&format=jsonv2",
+      "confidence": "high for mapped POI coordinate; building footprint and facade unverified"
+    },
+    {
+      "id": "836-victoria-road",
+      "name": "836 Victoria Road address point",
+      "type": "address-reference",
+      "osmType": "way",
+      "osmId": 162494317,
+      "lat": 46.1573374,
+      "lon": -60.1845356,
+      "address": "836 Victoria Road",
+      "source": "https://nominatim.openstreetmap.org/search?q=836%20Victoria%20Road%2C%20Whitney%20Pier%2C%20Sydney%2C%20Nova%20Scotia&format=jsonv2",
+      "confidence": "moderate; geocoder representative point for mapped address feature, not surveyed entrance"
+    },
+    {
+      "id": "henry-street",
+      "name": "Henry Street",
+      "type": "highway",
+      "osmType": "way",
+      "osmId": 162491630,
+      "source": "https://www.openstreetmap.org/way/162491630",
+      "confidence": "high for mapped road identity; full connected street topology must be assembled from adjacent ways"
+    },
+    {
+      "id": "bay-street",
+      "name": "Bay Street",
+      "type": "highway",
+      "osmType": "way",
+      "osmId": 162490824,
+      "source": "https://www.openstreetmap.org/way/162490824",
+      "confidence": "high for mapped road identity; this is one segment, not the complete street"
+    },
+    {
+      "id": "hankard-street",
+      "name": "Hankard Street",
+      "type": "highway",
+      "osmType": "way",
+      "osmId": 162491592,
+      "source": "https://www.openstreetmap.org/way/162491592",
+      "confidence": "high for mapped road identity; this is one segment, not the complete street"
+    },
+    {
+      "id": "laurier-street",
+      "name": "Laurier Street",
+      "type": "highway",
+      "osmType": "way",
+      "osmId": 162491887,
+      "source": "https://www.openstreetmap.org/way/162491887",
+      "confidence": "high for mapped road identity; this is one segment, not the complete street"
+    }
+  ],
+  "unresolvedLandmarks": [
+    {
+      "id": "gas-plus",
+      "name": "GAS+ station",
+      "required": true,
+      "status": "not georeferenced; do not place procedurally until its exact property/footprint is confirmed"
+    },
+    {
+      "id": "mural",
+      "name": "Victoria Road mural",
+      "required": true,
+      "status": "not georeferenced; needs a street-view/photo reference and facade assignment"
+    },
+    {
+      "id": "rail-overpass",
+      "name": "Railway overpass",
+      "required": true,
+      "status": "not yet tied to an OSM structure geometry and elevation"
+    },
+    {
+      "id": "whitney-pier-welcome-signs",
+      "name": "Whitney Pier welcome signs",
+      "required": true,
+      "status": "not georeferenced; needs photo and direction-of-travel evidence"
+    }
+  ]
+}
