@@ -124,7 +124,9 @@
       "address": "890 Victoria Road",
       "source": "https://www.openstreetmap.org/way/585144752",
       "secondarySource": "https://nova0000scotia.blogspot.com/2015/11/springhill-mining-disaster-big-one.html",
-      "confidence": "high for mapped store footprint; historical report places mural on store exterior; exact facade and current mural condition unverified"
+      "confidence": "high for mapped store footprint; historical report places mural on store exterior; exact facade and current mural condition unverified",
+      "historicalSource": "https://socialhistoryportal.org/sites/default/files/Abstracts_and_Schedule_Ethnic_identities_and_industrial_memory_ELHN_2024_Final.pdf#page=12",
+      "historicalEvidence": "2024 conference paper describes Keith Baldwin completing the black-and-orange steelworks mural on the Discount Dollar Store exterior in October 2015; current condition and exact wall orientation remain unknown."
     },
     {
       "id": "victoria-road-overpass",
