@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Audits the local OSM-backed world endpoint around the verified Victoria Road origin.
+// Audits the live OSM-backed Whitney Pier geometry used by the browser world.
 const origin = { lat: 46.1551961, lon: -60.1827915 };
 const base = process.env.STREETWORLD_URL || 'http://127.0.0.1:3002';
 const url = new URL('/api/roads', base);
 url.searchParams.set('lat', String(origin.lat));
 url.searchParams.set('lon', String(origin.lon));
-url.searchParams.set('r', '0.0045');
+url.searchParams.set('r', '0.009');
 
 const rad = d => d * Math.PI / 180;
 const local = (p, ref) => ({
@@ -28,34 +28,81 @@ function nearestRoadDistance(point, roads, name) {
   }
   return Number.isFinite(best) ? Number(best.toFixed(2)) : null;
 }
+function pointInRing(point, ring) {
+  let inside = false;
+  for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const a=ring[i],b=ring[j];
+    const cross=((a.lon>point.lon)!==(b.lon>point.lon)) &&
+      (point.lat<(b.lat-a.lat)*(point.lon-a.lon)/(b.lon-a.lon)+a.lat);
+    if(cross)inside=!inside;
+  }
+  return inside;
+}
+function roadGraph(roads) {
+  const parent=new Map();
+  const find=x=>{if(!parent.has(x))parent.set(x,x);let p=parent.get(x);if(p!==x){p=find(p);parent.set(x,p);}return p;};
+  const union=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent.set(y,x);};
+  let edges=0,nodes=0,waysWithoutNodeIds=0;
+  for(const road of roads){
+    const ids=road.nodes||[];
+    if(ids.length<2){waysWithoutNodeIds++;continue;}
+    for(const id of ids)find(id);
+    for(let i=1;i<ids.length;i++){union(ids[i-1],ids[i]);edges++;}
+  }
+  const roots=new Set([...parent.keys()].map(find));
+  nodes=parent.size;
+  return {nodes,edges,connectedComponents:roots.size,waysWithoutNodeIds};
+}
 
 const response = await fetch(url);
 if (!response.ok) throw new Error(`OSM endpoint failed: HTTP ${response.status} at ${url}`);
 const data = await response.json();
-const roads = data.roads || [];
-const buildings = data.buildings || [];
-const names = [...new Set(roads.map(r => r.name).filter(Boolean))].sort();
-const required = ['Victoria Road', 'Henry Street'];
-const missing = required.filter(name => !names.includes(name));
-const pub = { lat: 46.1554270, lon: -60.1827745 };
-const pubRoadDistance = nearestRoadDistance(pub, roads, 'Victoria Road');
-const report = {
-  origin,
-  queryRadiusDegrees: 0.0045,
-  source: data.source || 'unknown',
-  fetchedAt: data.fetchedAt || null,
-  roadSegments: roads.length,
-  buildingFootprints: buildings.length,
-  namedRoads: names,
-  requiredRoadsPresent: required.filter(name => names.includes(name)),
-  missingRequiredRoads: missing,
-  henryStreetPubToVictoriaRoadCentrelineMetres: pubRoadDistance,
-  checks: {
-    victoriaRoadPresent: names.includes('Victoria Road'),
-    henryStreetPresent: names.includes('Henry Street'),
-    pubReferenceWithin35mOfVictoriaRoad: pubRoadDistance !== null && pubRoadDistance <= 35,
-    nonEmptyBuildingFootprints: buildings.length > 0,
-  },
+const roads=data.roads||[],buildings=data.buildings||[],relations=data.buildingRelations||[];
+const railways=data.railways||[],power=data.power||[],landmarks=data.landmarks||[];
+const names=[...new Set(roads.map(r=>r.name).filter(Boolean))].sort();
+const requiredRoads=['Victoria Road','Henry Street','Bay Street','Hankard Street','Laurier Street','Church Street','Jameson Street','Webster Street'];
+const missingRoads=requiredRoads.filter(name=>!names.includes(name));
+const buildingIds=new Set(buildings.map(x=>Number(x.id)));
+const landmarkIds=new Set(landmarks.map(x=>Number(x.id)));
+const bridge=roads.find(x=>Number(x.id)===162492894);
+const pubPoi=landmarks.find(x=>Number(x.id)===3499738426);
+const pubBuilding=buildings.find(x=>Number(x.id)===585144720);
+const gasBuilding=buildings.find(x=>Number(x.id)===1582520844);
+const gasFuel=landmarks.find(x=>Number(x.id)===1582520846);
+const muralBuilding=buildings.find(x=>Number(x.id)===585144752);
+const closedBuildings=buildings.filter(x=>{
+ const g=x.geometry||[];
+ return g.length>=4&&Math.abs(g[0].lat-g[g.length-1].lat)<1e-8&&Math.abs(g[0].lon-g[g.length-1].lon)<1e-8;
+});
+const pubInsideFootprint=!!(pubPoi&&pubBuilding&&pointInRing(pubPoi.geometry[0],pubBuilding.geometry));
+const heightTagged=buildings.filter(x=>x.height||x.tags?.height||x.levels||x.tags?.['building:levels']);
+const materialTagged=buildings.filter(x=>x.material||x.tags?.['building:material']||x.tags?.material);
+const graph=roadGraph(roads);
+const checks={
+  victoriaRoadPresent:names.includes('Victoria Road'),
+  coreCrossStreetsPresent:missingRoads.length===0,
+  buildingFootprintsClosed:closedBuildings.length===buildings.length&&buildings.length>0,
+  gasPlusBuildingAndFuelAreaPresent:!!gasBuilding&&!!gasFuel,
+  henryPubBuildingAndPoiPresent:!!pubBuilding&&!!pubPoi,
+  henryPubPoiInsideMappedBuilding:pubInsideFootprint,
+  muralStoreFootprintPresent:!!muralBuilding,
+  overpassBridgeWayPresent:!!bridge&&bridge.bridge==='yes'&&(bridge.layer==='1'||bridge.tags?.layer==='1'),
+  railwayGeometryPresent:railways.length>0,
+  powerInfrastructurePresent:power.length>0,
+  buildingHeightEvidencePresent:heightTagged.length>0,
+  buildingMaterialEvidencePresent:materialTagged.length>0,
+  welcomeSignsGeoreferenced:false,
+  mappedTreeInventoryPresent:(landmarks.filter(x=>x.feature==='tree').length)>0,
 };
-console.log(JSON.stringify(report, null, 2));
-if (missing.length || !report.checks.pubReferenceWithin35mOfVictoriaRoad || !report.checks.nonEmptyBuildingFootprints) process.exitCode = 1;
+const blockers=Object.entries(checks).filter(([,ok])=>!ok).map(([name])=>name);
+const report={
+ origin,queryRadiusDegrees:0.009,queryBounds:data.queryBounds||null,
+ source:data.source||'unknown',license:data.license||'unknown',osmTimestamp:data.osmTimestamp||null,fetchedAt:data.fetchedAt||null,
+ counts:{roadSegments:roads.length,uniqueNamedRoads:names.length,buildingFootprints:buildings.length,closedBuildingFootprints:closedBuildings.length,buildingRelations:relations.length,railwayWays:railways.length,powerWays:power.length,landmarkFeatures:landmarks.length,buildingsWithHeightEvidence:heightTagged.length,buildingsWithMaterialEvidence:materialTagged.length},
+ namedRoads:names,missingRequiredRoads:missingRoads,roadGraph:graph,
+ landmarkFeatureIds:{gasBuilding:gasBuilding?.id||null,gasFuelArea:gasFuel?.id||null,henryPubBuilding:pubBuilding?.id||null,henryPubPoi:pubPoi?.id||null,muralStoreBuilding:muralBuilding?.id||null,overpassBridgeWay:bridge?.id||null},
+ checks,blockers,acceptanceStatus:blockers.length?'BLOCKED':'CORE_GEOMETRY_PASS',
+ limitations:['OSM building heights and facade materials are not populated in the current area extract.','A mapped bridge tag does not establish deck elevation or rail clearance.','Welcome sign and complete tree inventories are not present in this source extract.','This audit verifies data presence and internal geometry only; it is not a survey or orthophoto alignment test.']
+};
+console.log(JSON.stringify(report,null,2));
+if(blockers.length)process.exitCode=1;
