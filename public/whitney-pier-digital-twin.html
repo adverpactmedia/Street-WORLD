@@ -266,7 +266,7 @@ function geoUpdateMap(){
  geoMapState.miniPlayer.setLatLng(ll);geoMapState.miniPlayer.setIcon(icon);
  geoMapState.fullPlayer.setLatLng(ll);geoMapState.fullPlayer.setIcon(icon);
  const center=geoMapState.mini.getCenter();
- if(!geoMapState.lastMiniCenter||geoMapState.mini.distance(center)>5){geoMapState.mini.panTo(ll,{animate:false});geoMapState.lastMiniCenter=geoMapState.mini.getCenter()}
+ if(!geoMapState.lastMiniCenter||center.distanceTo(window.L.latLng(p.lat,p.lon))>5){geoMapState.mini.panTo(ll,{animate:false});geoMapState.lastMiniCenter=geoMapState.mini.getCenter()}
  if(geoMapState.waypointLatLon){
   if(geoMapState.waypointLine)geoMapState.waypointLine.setLatLngs([ll,geoMapState.waypointLatLon]);
   const d=geoMapState.full.distance(ll,geoMapState.waypointLatLon).toFixed(0);
@@ -302,9 +302,21 @@ function geoRoadWidth(road){
  if(road.highway==='footway'||road.highway==='path')return 1.8;
  return 4.5;
 }
+function geoMakeTexture(base,kind,seed=1){
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+ let state=seed>>>0;const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
+ if(kind==='asphalt'){for(let i=0;i<4200;i++){x.fillStyle=rand()>.5?'rgba(255,255,255,.055)':'rgba(0,0,0,.12)';x.fillRect(rand()*256,rand()*256,1+rand()*2)}for(let i=0;i<12;i++){x.strokeStyle='#202326';x.lineWidth=1;x.beginPath();const px=rand()*256,py=rand()*256;x.moveTo(px,py);x.lineTo(px+(rand()-.5)*28,py+rand()*20);x.stroke()}}
+ if(kind==='ground'){for(let i=0;i<12000;i++){x.fillStyle=rand()>.5?'rgba(215,208,177,.12)':'rgba(27,39,25,.12)';x.fillRect(rand()*256,rand()*256,1+rand()*3)}}
+ if(kind==='concrete'){for(let y=0;y<256;y+=32){x.fillStyle='rgba(0,0,0,.10)';x.fillRect(0,y,256,2)}for(let i=0;i<1800;i++){x.fillStyle=rand()>.5?'#ffffff16':'#00000012';x.fillRect(rand()*256,rand()*256,2,2)}}
+ if(kind==='wall'){for(let y=0;y<256;y+=18){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,y,256,2);x.fillStyle='rgba(255,255,255,.10)';x.fillRect(0,y+2,256,1)}for(let row=0;row<2;row++)for(let col=0;col<3;col++){const wx=18+col*78+(row%2)*8,wy=28+row*112;x.fillStyle='#292e32';x.fillRect(wx-4,wy-4,48,64);x.fillStyle=rand()>.5?'#8ca1a8':'#526a76';x.fillRect(wx,wy,40,56);x.fillStyle='#d7d0bd';x.fillRect(wx+18,wy,4,56);x.fillRect(wx,wy+26,40,4)}}
+ if(kind==='roof'){for(let y=0;y<256;y+=22){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,y,256,3);for(let col=-20+(y%44)/2;col<280;col+=36){x.fillStyle=rand()>.5?'#55595b':'#3d4245';x.fillRect(col,y+3,34,18);x.strokeStyle='#24282b';x.strokeRect(col,y+3,34,18)}}}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+}
 const geoRoadMaterials={
- paved:mat(0x484a4c,{roughness:.98,side:2}),
- dirt:mat(0x777064,{roughness:1,side:2})
+ paved:mat(0xffffff,{map:geoMakeTexture('#45484a','asphalt',22),roughness:.98,side:2}),
+ dirt:mat(0xffffff,{map:geoMakeTexture('#777064','ground',31),roughness:1,side:2}),
+ sidewalk:mat(0xffffff,{map:geoMakeTexture('#99968e','concrete',8),roughness:1,side:2}),
+ marking:new T.LineBasicMaterial({color:0xd9c47c,transparent:true,opacity:.82})
 };
 function geoBuildRoad(road){
  const source=road.geometry||[];if(source.length<2)return;
@@ -324,14 +336,34 @@ function geoBuildRoad(road){
   pairs.push({left:{x:p.x+mx*miter,z:p.z+mz*miter},right:{x:p.x-mx*miter,z:p.z-mz*miter}});
  }
  if(pairs.length<2)return;
- const vertices=[],indices=[];
- for(const pair of pairs)vertices.push(pair.left.x,.025,pair.left.z,pair.right.x,.025,pair.right.z);
+ const vertices=[],indices=[],uvs=[];let travelled=0;
+ for(let i=0;i<pairs.length;i++){
+  if(i)travelled+=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
+  const pair=pairs[i];vertices.push(pair.left.x,.025,pair.left.z,pair.right.x,.025,pair.right.z);
+  uvs.push(travelled/9,0,travelled/9,1);
+ }
  for(let i=1;i<pairs.length;i++){const a=(i-1)*2,b=a+1,c=i*2,d=c+1;indices.push(a,c,d,a,d,b)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();
  const tags=road.tags||{},surface=String(tags.surface||road.surface||'').toLowerCase();
  const mesh=new T.Mesh(g,surface.includes('unpaved')||surface.includes('gravel')?geoRoadMaterials.dirt:geoRoadMaterials.paved);
  mesh.receiveShadow=true;mesh.userData={source:'OpenStreetMap',osmId:road.id,name:road.displayName||road.name||tags.name||'',sourceName:road.sourceName||tags.name||'',surface:surface||'unknown',bridge:tags.bridge||road.bridge||'',layer:tags.layer||road.layer||'',widthMetres:half*2,widthSource:tags.width?'OSM width':tags.lanes?'OSM lane count':'estimated from road class'};
  geoGroup.add(mesh);
+ if(['primary','secondary','tertiary','residential'].includes(road.highway)&&tags.sidewalk!=='no'&&pairs.length>1){
+  const sv=[],si=[];
+  for(const p of pairs){const dx=p.left.x-p.right.x,dz=p.left.z-p.right.z,len=Math.max(.001,Math.hypot(dx,dz)),nx=dx/len,nz=dz/len,off=1.05;
+   sv.push(p.left.x+nx*off,.045,p.left.z+nz*off,p.left.x,.045,p.left.z,p.right.x,.045,p.right.z,p.right.x-nx*off,.045,p.right.z-nz*off);
+  }
+  for(let i=1;i<pairs.length;i++){const a=(i-1)*4,b=i*4;for(const side of [0,2]){const q=a+side,r=b+side;si.push(q,r,r+1,q,r+1,q+1)}}
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sv,3));sg.setIndex(si);sg.computeVertexNormals();
+  const sm=new T.Mesh(sg,geoRoadMaterials.sidewalk);sm.receiveShadow=true;geoGroup.add(sm);
+ }
+ if(['primary','secondary','tertiary'].includes(road.highway)){
+  const marks=[];
+  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<5)continue;
+   const nx=dx/len,nz=dz/len;for(let d=0;d<len;d+=12){const e=Math.min(len,d+5);marks.push(a.x+nx*d,.052,a.z+nz*d,a.x+nx*e,.052,a.z+nz*e)}
+  }
+  if(marks.length){const mg=new T.BufferGeometry();mg.setAttribute('position',new T.Float32BufferAttribute(marks,3));geoGroup.add(new T.LineSegments(mg,geoRoadMaterials.marking))}
+ }
 }
 const geoBuildingPalette=[0x89857d,0x9a9388,0x777c7c,0x8b8178,0x77736d,0x9a9991];
 function geoBuildBuilding(b){
@@ -343,10 +375,14 @@ function geoBuildBuilding(b){
  const tags=b.tags||{},heightTag=parseFloat(b.height||tags.height),levels=parseFloat(b.levels||tags['building:levels']);
  const height=Number.isFinite(heightTag)&&heightTag>1?heightTag:(Number.isFinite(levels)&&levels>0?levels*3.1:6.2);
  const id=Number(b.id)||0,colour=geoBuildingPalette[Math.abs(id)%geoBuildingPalette.length];
- const material=mat(colour,{roughness:.94});
+ const wallTexture=geoMakeTexture('#'+colour.toString(16).padStart(6,'0'),'wall',id||1);
+ const roofTexture=geoMakeTexture('#34383a','roof',id||7);
+ wallTexture.repeat.set(1,Math.max(1,height/3.5));roofTexture.repeat.set(2,2);
+ const wallMaterial=new T.MeshStandardMaterial({map:wallTexture,roughness:.9});
+ const roofMaterial=new T.MeshStandardMaterial({map:roofTexture,roughness:.96});
  const geometry=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:1});
  geometry.rotateX(-Math.PI/2);
- const mesh=new T.Mesh(geometry,material);mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
+ const mesh=new T.Mesh(geometry,[roofMaterial,wallMaterial]);mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
  mesh.userData={source:'OpenStreetMap',osmId:b.id,osmType:b.osmType||'way',name:b.name||tags.name||'',heightMetres:height,heightSource:Number.isFinite(heightTag)&&heightTag>1?'OSM height':Number.isFinite(levels)&&levels>0?'OSM levels':'estimated default 6.2m',materialSource:tags['building:material']||tags.material||'unknown'};
  geoGroup.add(mesh);
  const xs=outer.map(p=>p.x),zs=outer.map(p=>p.z);
@@ -416,7 +452,8 @@ async function loadWhitneyGeoWorld(){
   const bounds=data.queryBounds||{south:46.1475,west:-60.193,north:46.163,east:-60.176};
   const corners=[geoLocal({lat:bounds.south,lon:bounds.west}),geoLocal({lat:bounds.north,lon:bounds.east})];
   geoBounds={minX:Math.min(corners[0].x,corners[1].x),maxX:Math.max(corners[0].x,corners[1].x),minZ:Math.min(corners[0].z,corners[1].z),maxZ:Math.max(corners[0].z,corners[1].z)};
-  const ground=new T.Mesh(new T.PlaneGeometry(2800,2200),mat(0x77756d,{roughness:1,side:2}));
+  const groundTexture=geoMakeTexture('#77756d','ground',47);groundTexture.repeat.set(100,82);
+  const ground=new T.Mesh(new T.PlaneGeometry(2800,2200),mat(0xffffff,{map:groundTexture,roughness:1,side:2}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;geoGroup.add(ground);
   let roadBuildFailures=0,buildingBuildFailures=0;
   for(const road of data.roads){try{geoBuildRoad(road)}catch(error){roadBuildFailures++;console.warn('skip invalid road geometry',road.id,error)}}
