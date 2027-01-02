@@ -77,7 +77,7 @@ app.get('/api/roads', async (req, res) => {
   const hit = roadCache.get(key);
   if (hit && Date.now() - hit.time < 5 * 60_000) return res.json(hit.data);
   const south = lat - radius, west = lon - radius, north = lat + radius, east = lon + radius;
-  const query = `[out:json][timeout:18];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east}););out geom;`;
+  const query = `[out:json][timeout:35];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east});relation["type"="multipolygon"]["building"](${south},${west},${north},${east});way["railway"](${south},${west},${north},${east});way["power"](${south},${west},${north},${east});node["power"="pole"](${south},${west},${north},${east});node["natural"="tree"](${south},${west},${north},${east});nwr["amenity"="fuel"](${south},${west},${north},${east});nwr["amenity"="pub"](${south},${west},${north},${east});way["shop"="variety_store"](${south},${west},${north},${east}););out geom;`;
   try {
     const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
     let upstream = null, upstreamError = '';
