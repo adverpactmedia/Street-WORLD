@@ -66,6 +66,73 @@ app.get('/api/config', (_req, res) =>
 // Cached OpenStreetMap vector geometry powers the playable 3D street environment.
 // This is separate from street-level photographs: movement is continuous in world coordinates.
 const roadCache = new Map();
+const whitneySnapshot = readJson(path.join(__dirname, 'research/whitney-pier/osm-base.geojson'), null);
+let whitneySnapshotData = null;
+function snapshotPoints(coords) {
+  return (coords || []).map(([lon, lat]) => ({ lat, lon }));
+}
+function getWhitneySnapshotData() {
+  if (whitneySnapshotData) return whitneySnapshotData;
+  const roads = [], buildings = [], buildingRelations = [], railways = [], power = [], landmarks = [];
+  for (const feature of whitneySnapshot?.features || []) {
+    const p = feature.properties || {}, tags = p.source_tags || {}, geometry = feature.geometry || {};
+    const id = p.osm_id, cls = p.feature_class;
+    if (geometry.type === 'LineString') {
+      const points = snapshotPoints(geometry.coordinates);
+      if (cls === 'road') roads.push({
+        id, osmType: p.osm_type || 'way', nodes: p.nodes || [], highway: tags.highway || '',
+        name: tags.name || '', ref: tags.ref || '', width: tags.width || null, lanes: tags.lanes || null,
+        surface: tags.surface || '', sidewalk: tags.sidewalk || '', oneway: tags.oneway || '',
+        bridge: tags.bridge || '', layer: tags.layer || '', maxheight: tags.maxheight || '',
+        tunnel: tags.tunnel || '', service: tags.service || '', tags, geometry: points,
+      });
+      if (cls === 'railway') railways.push({ id, osmType: p.osm_type || 'way', railway: tags.railway || '', name: tags.name || '', usage: tags.usage || '', tags, geometry: points });
+      if (cls === 'power-line') power.push({ id, osmType: p.osm_type || 'way', power: tags.power || '', name: tags.name || '', operator: tags.operator || '', voltage: tags.voltage || '', tags, geometry: points });
+    }
+    if (geometry.type === 'Polygon' && cls === 'building') {
+      const rings = geometry.coordinates || [];
+      const outer = snapshotPoints(rings[0] || []);
+      const innerRings = rings.slice(1).map(snapshotPoints);
+      buildings.push({
+        id, osmType: p.osm_type || 'way', building: tags.building || 'yes', name: tags.name || '',
+        levels: tags['building:levels'] || null, height: tags.height || null,
+        minHeight: tags.min_height || null, roofShape: tags['roof:shape'] || null,
+        roofHeight: tags['roof:height'] || null, material: tags['building:material'] || tags.material || '',
+        colour: tags['building:colour'] || tags.colour || '', tags, geometry: outer, innerRings,
+      });
+      if (/canadian tire|discount dollar|henry st/i.test(tags.name || '') || tags.amenity === 'pub') {
+        landmarks.push({ id, osmType: p.osm_type || 'way', name: tags.name || '', feature: 'named-building', tags, geometry: outer });
+      }
+    }
+    if (geometry.type === 'MultiPolygon' && cls === 'building') {
+      for (const polygon of geometry.coordinates || []) {
+        const rings = polygon || [];
+        const outer = snapshotPoints(rings[0] || []);
+        if (outer.length) buildingRelations.push({
+          id, osmType: 'relation', building: tags.building || 'yes', name: tags.name || '',
+          outerRings: [outer], innerRings: rings.slice(1).map(snapshotPoints), tags,
+        });
+      }
+    }
+    if (geometry.type === 'Polygon' && cls === 'fuel-site') {
+      landmarks.push({ id, osmType: p.osm_type || 'way', name: tags.name || '', feature: 'fuel', tags, geometry: snapshotPoints(geometry.coordinates?.[0] || []) });
+    }
+    if (geometry.type === 'Point') {
+      const point = snapshotPoints([geometry.coordinates])[0];
+      if (cls === 'power-pole' || cls === 'tree' || cls === 'pub' || cls === 'fuel-site') {
+        landmarks.push({ id, osmType: p.osm_type || 'node', name: tags.name || '', feature: cls, tags, geometry: [point] });
+      }
+    }
+  }
+  whitneySnapshotData = {
+    roads, buildings, buildingRelations, railways, power, landmarks,
+    source: '© OpenStreetMap contributors', license: 'ODbL-1.0',
+    osmTimestamp: whitneySnapshot?.metadata?.retrieved_at || null,
+    queryBounds: { south: 46.1475, west: -60.1930, north: 46.1630, east: -60.1760 },
+    snapshot: true, fetchedAt: Date.now(),
+  };
+  return whitneySnapshotData;
+}
 app.get('/api/roads', async (req, res) => {
   const lat = Number(req.query.lat), lon = Number(req.query.lon);
   const radius = Math.min(0.009, Math.max(0.0045, Number(req.query.r) || 0.009));
@@ -76,6 +143,12 @@ app.get('/api/roads', async (req, res) => {
   const key = `${lat.toFixed(3)},${lon.toFixed(3)},${radius.toFixed(4)}`;
   const hit = roadCache.get(key);
   if (hit && Date.now() - hit.time < 5 * 60_000) return res.json(hit.data);
+  const snapshotBounds = whitneySnapshotData?.queryBounds || { south: 46.1475, west: -60.1930, north: 46.1630, east: -60.1760 };
+  if (whitneySnapshot && lat >= snapshotBounds.south && lat <= snapshotBounds.north && lon >= snapshotBounds.west && lon <= snapshotBounds.east) {
+    const data = getWhitneySnapshotData();
+    roadCache.set(key, { time: Date.now(), data });
+    return res.json(data);
+  }
   const south = lat - radius, west = lon - radius, north = lat + radius, east = lon + radius;
   const query = `[out:json][timeout:35];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east});relation["type"="multipolygon"]["building"](${south},${west},${north},${east});way["railway"](${south},${west},${north},${east});way["power"](${south},${west},${north},${east});node["power"="pole"](${south},${west},${north},${east});node["natural"="tree"](${south},${west},${north},${east});nwr["amenity"="fuel"](${south},${west},${north},${east});nwr["amenity"="pub"](${south},${west},${north},${east});way["shop"="variety_store"](${south},${west},${north},${east}););out geom;`;
   try {
