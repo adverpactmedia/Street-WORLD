@@ -77,6 +77,24 @@ test('renderer requests expanded geographic coverage and preserves multipolygon 
   assert.match(world, /PlaneGeometry\(2400,2400\)/);
 });
 
+test('complete 2018 provincial LiDAR coverage is indexed for the project area', () => {
+  const lidar = JSON.parse(fs.readFileSync(path.join(root, 'research/whitney-pier/lidar-coverage.json'), 'utf8'));
+  assert.equal(lidar.project.projectNumber, 201801);
+  assert.equal(lidar.coverage.complete2018Tiles, 9);
+  assert.equal(lidar.coverage.tiles.length, 9);
+  assert.equal(lidar.coverage.totalPoints, 177027320);
+  assert.equal(lidar.coverage.totalLAZSizeGB, 0.543);
+  assert.equal(lidar.project.verticalDatum, 'CGVD2013');
+  assert.ok(lidar.project.accuracy.NVA_RMSEz_cm <= 10);
+  assert.ok(lidar.project.accuracy.VVA_RMSEz_cm <= 20);
+  assert.equal(lidar.derivedSheets.length, 2);
+  for (const sheet of lidar.derivedSheets) {
+    assert.equal(sheet.resolutionMetres, 1);
+    for (const type of ['DEM','DSM','CHM','HILL','INT']) assert.ok(sheet.products.some(p => p.type === type));
+  }
+  assert.match(lidar.downloadStatus, /not yet been downloaded/);
+});
+
 test('current street names are reconciled without overwriting source OSM names', () => {
   const galicia = controls.streetNameCorrections.find(x => x.displayName === 'Galicia Street');
   const summit = controls.streetNameCorrections.find(x => x.displayName === 'Summit Street');
