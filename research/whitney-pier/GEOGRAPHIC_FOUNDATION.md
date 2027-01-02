@@ -12,7 +12,7 @@ Build the geographic substrate first. The improved standalone driving baseline i
 - Ground plane extent increased to 2,400 m to avoid clipping the wider data envelope.
 - Full connected OSM way geometries are retained by Overpass even where a way extends beyond the query bbox.
 
-## Live OSM extract — 2027-01-02 00:48:48 UTC
+## Archived OSM extract — 2027-01-02 00:53:54 UTC
 
 Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 
@@ -29,7 +29,7 @@ Query bounds: 46.1475 to 46.1630 N, -60.1930 to -60.1760 W.
 | Mapped power poles | 3 |
 | Mapped tree nodes | 0 |
 
-The OSM extract is live volunteered data, not a survey. Road tags include source references such as NRCan CanVec. The 939 building rings pass closure checks, but closure alone does not establish parcel alignment, facade accuracy, roof form or measured height.
+The OSM extract is archived in research/whitney-pier/osm-base.geojson with its counts and provenance in osm-base-manifest.json. The browser API serves this deterministic snapshot while the player remains inside its bounds; outside that area it falls back to live Overpass. Road tags include source references such as NRCan CanVec. The 939 building rings pass closure checks, but closure alone does not establish parcel alignment, facade accuracy, roof form or measured height.
 
 ## Named landmarks now tied to mapped geometry
 
@@ -66,7 +66,8 @@ The CBRM PDF is useful for visual cross-checking but is not a georeferenced orth
 **BLOCKED — geographic foundation is improved but not yet accurate enough for photorealistic asset placement.**
 
 Completed in this branch:
-- Expanded OSM query envelope.
+- Expanded OSM query envelope and archived 1,220 OSM elements (262 roads, 939 building footprints, rail and power features).
+- Default Whitney Pier world load now uses the committed OSM snapshot within its mapped bounds, rather than depending on Overpass availability for the core area.
 - Preserve roads, buildings, railway, power and landmark feature classes.
 - Request building multipolygon relations and preserve outer/inner rings.
 - Added named landmark IDs and footprint anchors.
