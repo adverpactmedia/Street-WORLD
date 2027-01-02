@@ -358,5 +358,36 @@
     "totalPoints": 177027320,
     "totalLAZSizeGB": 0.543,
     "downloadStatus": "indexed; not yet downloaded or processed"
+  },
+  "roadGraphAudit": {
+    "source": "research/whitney-pier/osm-base.geojson",
+    "nodeCount": 1418,
+    "componentCount": 2,
+    "mainComponent": {
+      "nodes": 1365,
+      "ways": 261
+    },
+    "isolatedComponent": {
+      "osmWayId": 162493385,
+      "highway": "track",
+      "name": null,
+      "nodes": 53,
+      "firstCoordinate": [
+        -60.1858624,
+        46.1480679
+      ],
+      "lastCoordinate": [
+        -60.182279,
+        46.1455897
+      ]
+    },
+    "interpretation": "The main mapped street/road network is connected. The only separate component is one unnamed highway=track way extending south beyond the project bounding box; it is not a named public street.",
+    "buildingFootprintAudit": {
+      "total": 939,
+      "closed": 939,
+      "open": 0,
+      "geometryType": "Polygon",
+      "multipolygonRelations": 0
+    }
   }
 }
