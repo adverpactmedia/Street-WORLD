@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const preview = fs.readFileSync(new URL('../public/whitney-pier-digital-twin.html', import.meta.url), 'utf8');
+
+test('geographic preview includes a GTA-style minimap and expandable world map', () => {
+  assert.match(preview, /id="geo-mini"/);
+  assert.match(preview, /id="geo-map-overlay"/);
+  assert.match(preview, /id="geo-map-toggle"/);
+  assert.match(preview, /geo-map-recenter/);
+  assert.match(preview, /e.key.toLowerCase()==='m'/);
+  assert.match(preview, /function geoOpenMap/);
+  assert.match(preview, /function geoCloseMap/);
+});
+
+test('map tracks approximate player coordinates and supports waypoint placement', () => {
+  assert.match(preview, /function geoPlayerLatLon/);
+  assert.match(preview, /geoMapState.miniPlayer.setLatLng/);
+  assert.match(preview, /geoMapState.fullPlayer.setLatLng/);
+  assert.match(preview, /geoMapState.full.on('click'/);
+  assert.match(preview, /straight-line distance/);
+  assert.match(preview, /APPROXIMATE/);
+});
+
+test('geographic map includes named Whitney Pier landmarks', () => {
+  assert.match(preview, /GAS\+/);
+  assert.match(preview, /HENRY ST PUB/);
+  assert.match(preview, /MURAL SITE/);
+  assert.match(preview, /NS-28 OVERPASS/);
+});
+
+test('geographic world uses textured roads, estimated sidewalks and shared detailed building materials', () => {
+  assert.match(preview, /function geoMakeTexture/);
+  assert.match(preview, /geoRoadMaterials.sidewalk/);
+  assert.match(preview, /geoRoadMaterials.marking/);
+  assert.match(preview, /const geoBuildingMaterials=geoBuildingPalette.map/);
+  assert.match(preview, /geoBuildingMaterials[paletteIndex]/);
+  assert.match(preview, /groundTexture.repeat.set/);
+});
+
+test('original baseline time, weather and lighting controls remain in the geographic preview', () => {
+  assert.match(preview, /const skies=/);
+  assert.match(preview, /function weather/);
+  assert.match(preview, /function light/);
+  assert.match(preview, /weather(1)/);
+  assert.match(preview, /const geoLegacyWorldObjects=/);
+});
