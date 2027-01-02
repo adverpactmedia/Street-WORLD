@@ -269,6 +269,47 @@
       "William Street"
     ],
     "snapshotPath": "research/whitney-pier/osm-base.geojson",
-    "manifestPath": "research/whitney-pier/osm-base-manifest.json"
-  }
+    "manifestPath": "research/whitney-pier/osm-base-manifest.json",
+    "displayNameCorrectionsApplied": [
+      "Middle Street → Galicia Street",
+      "Summitt Street → Summit Street"
+    ]
+  },
+  "streetNameCorrections": [
+    {
+      "osmWayIds": [
+        162492228
+      ],
+      "sourceName": "Middle Street",
+      "displayName": "Galicia Street",
+      "status": "verified-current-name-override",
+      "evidence": [
+        "https://stmaryspolishchurch.ca/b279.html",
+        "https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf"
+      ],
+      "reason": "Local parish bulletin documents the 2017 renaming ceremony at Wesley Street and Galicia Street, formerly Middle Street; CBRM map labels Galicia Street."
+    },
+    {
+      "osmWayIds": [
+        162492705,
+        162492706,
+        162492707,
+        162492708
+      ],
+      "sourceName": "Summitt Street",
+      "displayName": "Summit Street",
+      "status": "official-map-spelling-override",
+      "evidence": [
+        "https://cbrm.ns.ca/wp-content/uploads/2025/10/CBRM-Development-Support-Program-Downtown-Whitney-Pier.pdf"
+      ],
+      "reason": "CBRM 1:3,000 map spells the street Summit Street; OSM CanVec-derived name is Summitt Street. Source tag is preserved."
+    }
+  ],
+  "unresolvedStreetGeometry": [
+    {
+      "officialName": "Francis Street",
+      "source": "CBRM Downtown Whitney Pier 1:3,000 property-boundary map",
+      "status": "no named OSM way found in the archived 262-road extract; exact matching road geometry not yet identified"
+    }
+  ]
 }
