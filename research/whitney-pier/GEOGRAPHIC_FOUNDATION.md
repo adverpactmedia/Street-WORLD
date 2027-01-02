@@ -75,7 +75,7 @@ Completed in this branch:
 
 Still required:
 - Run the live npm run audit:geo against the updated endpoint.
-- Verify road graph connectivity, junctions and bridge/rail intersections.
+- Verify road graph connectivity and junctions; the bridge/rail intersection is now confirmed from intersecting OSM way geometries.
 - Compare all footprints and road edges against licensed provincial orthophoto/NS Topographic Database data.
 - Obtain building heights/roof forms from authoritative elevation data or measured image reconstruction.
 - Establish mural facade, welcome signs, tree positions and complete utility infrastructure from current street-level evidence.
