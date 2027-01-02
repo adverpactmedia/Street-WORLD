@@ -8,6 +8,7 @@ Build the geographic substrate first. The improved standalone driving baseline i
 
 - Target corridor: Victoria Road / NS-28, Whitney Pier, Sydney, Nova Scotia.
 - Victoria Road OSM way 162492933 has representative point 46.1551961, -60.1827915 and mapped bounds south 46.1520721, north 46.1578355, west -60.1850739, east -60.1814947.
+- The recommended spawn is snapped to the nearest point on Victoria Road way 162492933, only 0.004 m from its mapped centreline. The corresponding road heading is 29.738 degrees clockwise from north.
 - The game now requests a 0.009-degree radius around the spawn (approximately 1 km north/south and 0.69 km east/west at this latitude), rather than the former 0.0045-degree radius.
 - Ground plane extent increased to 2,400 m to avoid clipping the wider data envelope.
 - Full connected OSM way geometries are retained by Overpass even where a way extends beyond the query bbox.
