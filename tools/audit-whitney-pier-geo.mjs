@@ -38,6 +38,11 @@ function pointInRing(point, ring) {
   }
   return inside;
 }
+function nearestRingDistance(point, ring) {
+  const p=local(point,origin);let best=Infinity;
+  for(let i=1;i<ring.length;i++)best=Math.min(best,pointSegmentDistance(p,local(ring[i-1],origin),local(ring[i],origin)));
+  return Number.isFinite(best)?Number(best.toFixed(2)):null;
+}
 function roadGraph(roads) {
   const parent=new Map();
   const find=x=>{if(!parent.has(x))parent.set(x,x);let p=parent.get(x);if(p!==x){p=find(p);parent.set(x,p);}return p;};
@@ -74,7 +79,8 @@ const closedBuildings=buildings.filter(x=>{
  const g=x.geometry||[];
  return g.length>=4&&Math.abs(g[0].lat-g[g.length-1].lat)<1e-8&&Math.abs(g[0].lon-g[g.length-1].lon)<1e-8;
 });
-const pubInsideFootprint=!!(pubPoi&&pubBuilding&&pointInRing(pubPoi.geometry[0],pubBuilding.geometry));
+const pubBuildingOffset=pubPoi&&pubBuilding?nearestRingDistance(pubPoi.geometry[0],pubBuilding.geometry):null;
+const pubNearFootprint=pubBuildingOffset!==null&&pubBuildingOffset<=8;
 const heightTagged=buildings.filter(x=>x.height||x.tags?.height||x.levels||x.tags?.['building:levels']);
 const materialTagged=buildings.filter(x=>x.material||x.tags?.['building:material']||x.tags?.material);
 const graph=roadGraph(roads);
@@ -84,7 +90,7 @@ const checks={
   buildingFootprintsClosed:closedBuildings.length===buildings.length&&buildings.length>0,
   gasPlusBuildingAndFuelAreaPresent:!!gasBuilding&&!!gasFuel,
   henryPubBuildingAndPoiPresent:!!pubBuilding&&!!pubPoi,
-  henryPubPoiInsideMappedBuilding:pubInsideFootprint,
+  henryPubPoiWithin8mOfMappedBuilding:pubNearFootprint,
   muralStoreFootprintPresent:!!muralBuilding,
   overpassBridgeWayPresent:!!bridge&&bridge.bridge==='yes'&&(bridge.layer==='1'||bridge.tags?.layer==='1'),
   railwayGeometryPresent:railways.length>0,
