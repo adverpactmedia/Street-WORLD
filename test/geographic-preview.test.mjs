@@ -9,7 +9,7 @@ test('geographic preview includes a GTA-style minimap and expandable world map',
   assert.match(preview, /id="geo-map-overlay"/);
   assert.match(preview, /id="geo-map-toggle"/);
   assert.match(preview, /geo-map-recenter/);
-  assert.match(preview, /e.key.toLowerCase()==='m'/);
+  assert.match(preview, /e\.key\.toLowerCase\(\)==='m'/);
   assert.match(preview, /function geoOpenMap/);
   assert.match(preview, /function geoCloseMap/);
 });
