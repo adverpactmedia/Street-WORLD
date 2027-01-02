@@ -61,15 +61,21 @@ function roadGraph(roads) {
   const find=x=>{if(!parent.has(x))parent.set(x,x);let p=parent.get(x);if(p!==x){p=find(p);parent.set(x,p);}return p;};
   const union=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent.set(y,x);};
   let edges=0,nodes=0,waysWithoutNodeIds=0;
+  let waysUsingGeometry=0;
   for(const road of roads){
-    const ids=road.nodes||[];
-    if(ids.length<2){waysWithoutNodeIds++;continue;}
+    let ids=road.nodes||[];
+    if(ids.length<2) {
+      const points=road.geometry||[];
+      ids=points.map(p=>p.lat.toFixed(7)+','+p.lon.toFixed(7));
+      if(ids.length>=2)waysUsingGeometry++;
+      else {waysWithoutNodeIds++;continue;}
+    }
     for(const id of ids)find(id);
     for(let i=1;i<ids.length;i++){union(ids[i-1],ids[i]);edges++;}
   }
   const roots=new Set([...parent.keys()].map(find));
   nodes=parent.size;
-  return {nodes,edges,connectedComponents:roots.size,waysWithoutNodeIds};
+  return {nodes,edges,connectedComponents:roots.size,waysWithoutNodeIds,waysUsingGeometry};
 }
 
 const response = await fetch(url);
