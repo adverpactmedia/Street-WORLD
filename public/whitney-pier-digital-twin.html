@@ -381,6 +381,48 @@ const geoBuildingMaterials=geoBuildingPalette.map((colour,i)=>{
  wallTexture.repeat.set(1,2);roofTexture.repeat.set(2,2);
  return [new T.MeshStandardMaterial({map:roofTexture,roughness:.96}),new T.MeshStandardMaterial({map:wallTexture,roughness:.9})];
 });
+
+const geoRailwayMaterials={
+ ballast:mat(0x655b4d,{roughness:1}),
+ sleeper:mat(0x51463a,{roughness:.96}),
+ rail:new T.MeshStandardMaterial({color:0x8a9295,metalness:.82,roughness:.36})
+};
+function geoBuildRailway(railway){
+ const source=railway.geometry||[];
+ if(source.length<2||!['rail','narrow_gauge','light_rail','tram'].includes(railway.railway))return false;
+ const points=source.map(geoLocal),left=[],right=[],normals=[],lengths=[];
+ let total=0;
+ for(let i=0;i<points.length;i++){
+  const p=points[i],prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+  const dx=next.x-prev.x,dz=next.z-prev.z,len=Math.max(.001,Math.hypot(dx,dz)),nx=-dz/len,nz=dx/len;
+  normals.push({x:nx,z:nz});left.push({x:p.x+nx*1.25,z:p.z+nz*1.25});right.push({x:p.x-nx*1.25,z:p.z-nz*1.25});
+  if(i){const segment=Math.hypot(p.x-prev.x,p.z-prev.z);lengths.push(segment);total+=segment;}
+ }
+ if(total<3)return false;
+ const vertices=[],indices=[];
+ for(let i=0;i<points.length;i++)vertices.push(left[i].x,-.015,left[i].z,right[i].x,-.015,right[i].z);
+ for(let i=1;i<points.length;i++){const a=(i-1)*2,b=a+1,c=i*2,d=c+1;indices.push(a,c,d,a,d,b)}
+ const bedGeometry=new T.BufferGeometry();bedGeometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));bedGeometry.setIndex(indices);bedGeometry.computeVertexNormals();
+ const bed=new T.Mesh(bedGeometry,geoRailwayMaterials.ballast);bed.receiveShadow=true;geoGroup.add(bed);
+ const tieCount=lengths.reduce((n,len)=>n+Math.max(1,Math.ceil(len/.78)),0);
+ const ties=new T.InstancedMesh(new T.BoxGeometry(2.55,.14,.22),geoRailwayMaterials.sleeper,tieCount),dummy=new T.Object3D();let index=0;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(len/.78)),angle=Math.atan2(dx,dz);
+  for(let j=0;j<steps;j++){
+   const t=(j+.5)/steps;dummy.position.set(a.x+dx*t,.065,a.z+dz*t);dummy.rotation.set(0,angle,0);dummy.updateMatrix();ties.setMatrixAt(index++,dummy.matrix);
+  }
+ }
+ ties.count=index;ties.instanceMatrix.needsUpdate=true;ties.userData={source:'OpenStreetMap railway way',osmId:railway.id,spacing:'approximately 0.78m; visual estimate'};geoGroup.add(ties);
+ for(const side of [-1,1]){
+  const railPoints=points.map((p,i)=>new T.Vector3(p.x+normals[i].x*.72*side,.16,p.z+normals[i].z*.72*side));
+  const curve=new T.CatmullRomCurve3(railPoints,false,'centripetal');
+  const rail=new T.Mesh(new T.TubeGeometry(curve,Math.max(16,points.length*8),.045,6,false),geoRailwayMaterials.rail);
+  rail.userData={source:'OpenStreetMap railway way',osmId:railway.id,railOffsetMetres:.72,heightSource:'visual placement estimate'};geoGroup.add(rail);
+ }
+ bed.userData={source:'OpenStreetMap railway way',osmId:railway.id,railway:railway.railway,name:railway.name||'',lengthMetres:total,widthMetres:2.5};
+ return true;
+}
+
 function geoBuildBuilding(b){
  const ring=b.geometry||[];if(ring.length<4)return;
  const outer=ring.map(geoLocal),holes=(b.innerRings||[]).filter(h=>h.length>=4).map(h=>h.map(geoLocal));
@@ -485,9 +527,11 @@ async function loadWhitneyGeoWorld(){
   const groundTexture=geoMakeTexture('#77756d','ground',47);groundTexture.repeat.set(100,82);
   const ground=new T.Mesh(new T.PlaneGeometry(2800,2200),mat(0xffffff,{map:groundTexture,roughness:1,side:2}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;geoGroup.add(ground);
-  let roadBuildFailures=0,buildingBuildFailures=0;
+  let roadBuildFailures=0,buildingBuildFailures=0,railwayBuildFailures=0,railwaysBuilt=0;
   startupMessage('Building '+data.roads.length+' mapped road segments…');
   for(let i=0;i<data.roads.length;i++){try{geoBuildRoad(data.roads[i])}catch(error){roadBuildFailures++;console.warn('skip invalid road geometry',data.roads[i].id,error)}if(i>0&&i%45===0)await new Promise(requestAnimationFrame)}
+  startupMessage('Rendering '+(data.railways||[]).length+' mapped railway ways…');
+  for(const railway of data.railways||[]){try{if(geoBuildRailway(railway))railwaysBuilt++}catch(error){railwayBuildFailures++;console.warn('skip invalid railway geometry',railway.id,error)}}
   const buildingFeatures=[...(data.buildings||[]),...(data.buildingRelations||[]).flatMap(r=>(r.outerRings||[]).map(ring=>({id:r.id,osmType:'relation',building:r.building,name:r.name,tags:r.tags,geometry:ring,innerRings:r.innerRings||[]})))];
   startupMessage('Placing '+buildingFeatures.length+' mapped buildings…');
   for(let i=0;i<buildingFeatures.length;i++){try{geoBuildBuilding(buildingFeatures[i])}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',buildingFeatures[i].id,error)}if(i>0&&i%60===0)await new Promise(requestAnimationFrame)}
@@ -511,7 +555,7 @@ async function loadWhitneyGeoWorld(){
   for(const pole of poles){const p=geoLocal(pole.geometry[0]);const mesh=new T.Mesh(new T.CylinderGeometry(.09,.15,8,7),poleMat);mesh.position.set(p.x,4,p.z);mesh.castShadow=true;geoGroup.add(mesh);mesh.userData={source:'OSM pole node',osmId:pole.id,heightSource:'estimated 8m'};}
   const powerLine=(data.power||[]).filter(x=>x.power==='line'||x.power==='minor_line');
   for(const line of powerLine){const points=(line.geometry||[]).map(p=>{const q=geoLocal(p);return new T.Vector3(q.x,8.5,q.z)});if(points.length>1){const g=new T.BufferGeometry().setFromPoints(points);const mesh=new T.Line(g,new T.LineBasicMaterial({color:0x262626}));geoGroup.add(mesh);mesh.userData={source:'OSM power way',osmId:line.id,heightSource:'estimated 8.5m'};}}
-  geoGroup.userData={source:data.source,license:data.license,osmTimestamp:data.osmTimestamp,snapshot:true,roads:data.roads.length,roadBuildFailures,buildings:geoBuildings.length,buildingBuildFailures,railways:data.railways||[],power:data.power||[],bridgeWayId:162492894,bridgeRailwayWayId:162493660,buildingHeightEvidence:'absent in OSM; 6.2m default estimates used',treeInventory:'OSM tree nodes absent; 2018 CHM identified but not processed',muralArtwork:'location only; actual image and wall orientation not yet acquired',bridgeDeckElevation:'unresolved; LiDAR DEM/DSM identified but not processed',welcomeSigns:'coordinates unresolved; intentionally not placed'};
+  geoGroup.userData={source:data.source,license:data.license,osmTimestamp:data.osmTimestamp,snapshot:true,roads:data.roads.length,roadBuildFailures,buildings:geoBuildings.length,buildingBuildFailures,railways:data.railways||[],railwaysBuilt,railwayBuildFailures,power:data.power||[],bridgeWayId:162492894,bridgeRailwayWayId:162493660,buildingHeightEvidence:'absent in OSM; 6.2m default estimates used',treeInventory:'OSM tree nodes absent; 2018 CHM identified but not processed',muralArtwork:'location only; actual image and wall orientation not yet acquired',bridgeDeckElevation:'unresolved; LiDAR DEM/DSM identified but not processed',welcomeSigns:'coordinates unresolved; intentionally not placed'};
   const victoria=data.roads.find(x=>Number(x.id)===162492933);
   if(victoria&&victoria.geometry&&victoria.geometry.length>2){
    const points=victoria.geometry.map(geoLocal),total=geoPathLength(points);
@@ -541,7 +585,7 @@ async function loadWhitneyGeoWorld(){
   geoGroup.visible=false;geoMode=false;geoWorldReady=true;
   geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
   R.shadowMap.enabled=true;
-  startupMessage('Geographic world ready · '+data.roads.length+' roads · '+geoBuildings.length+' buildings. Original baseline remains active; use GEOGRAPHIC WORLD to switch.');
+  startupMessage('Geographic world ready · '+data.roads.length+' roads · '+geoBuildings.length+' buildings · '+railwaysBuilt+' railway ways. Original baseline remains active; use GEOGRAPHIC WORLD to switch.');
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
  }catch(error){geoGroup.visible=false;geoMode=false;geoWorldReady=false;R.shadowMap.enabled=true;geoLegacyWorldObjects.forEach(o=>o.visible=true);pos.set(2.4,7.7,120);yaw=0;mode.textContent='Walk';driving=true;speed=0;startupMessage('Map scene failed: '+(error?.message||error)+'. Original playable scene remains active.',true);console.error('Whitney Pier geographic preview failed; original baseline restored.',error);}
 }
