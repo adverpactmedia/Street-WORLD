@@ -71,6 +71,18 @@ test('renderer requests expanded geographic coverage and preserves multipolygon 
   assert.match(world, /PlaneGeometry\(2400,2400\)/);
 });
 
+test('current street names are reconciled without overwriting source OSM names', () => {
+  const galicia = controls.streetNameCorrections.find(x => x.displayName === 'Galicia Street');
+  const summit = controls.streetNameCorrections.find(x => x.displayName === 'Summit Street');
+  assert.deepEqual(galicia.osmWayIds, [162492228]);
+  assert.equal(galicia.sourceName, 'Middle Street');
+  assert.deepEqual(summit.osmWayIds, [162492705,162492706,162492707,162492708]);
+  assert.equal(summit.sourceName, 'Summitt Street');
+  assert.ok(controls.unresolvedStreetGeometry.some(x => x.officialName === 'Francis Street'));
+  assert.match(server, /Galicia Street/);
+  assert.match(server, /Summit Street/);
+});
+
 test('archived OSM snapshot is source-attributed and has closed building footprints', () => {
   assert.equal(snapshot.type, 'FeatureCollection');
   assert.equal(snapshot.metadata.source, 'OpenStreetMap contributors');
