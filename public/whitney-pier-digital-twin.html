@@ -383,7 +383,7 @@ const geoBuildingMaterials=geoBuildingPalette.map((colour,i)=>{
 });
 
 const geoRailwayMaterials={
- ballast:mat(0x655b4d,{roughness:1}),
+ ballast:mat(0x655b4d,{roughness:1,side:T.DoubleSide}),
  sleeper:mat(0x51463a,{roughness:.96}),
  rail:new T.MeshStandardMaterial({color:0x8a9295,metalness:.82,roughness:.36})
 };
