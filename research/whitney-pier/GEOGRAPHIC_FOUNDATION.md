@@ -47,6 +47,16 @@ The preview currently:
 
 It does not yet depict the actual mural artwork, welcome signs, a complete tree inventory, accurate façade/roof materials, measured building heights, or the elevated overpass deck. The overpass is horizontally georeferenced but remains vertically unverified. This is a geographic validation preview, not the finished photorealistic digital twin.
 
+## Road topology and footprint validation
+
+A node-reference graph was built from the archived OSM road ways:
+- 262 road ways, 1,418 unique referenced nodes.
+- 261 ways / 1,365 nodes form the main connected road network.
+- The only separate component is way 162493385, an unnamed `highway=track` with 53 nodes extending south beyond the project bounds. It is not a named street.
+- All 939 building footprints are closed Polygon rings. The extract contains no building multipolygon relations.
+
+This verifies connectivity of the main mapped street network and ring closure, not survey accuracy or completeness against every municipal street. Francis Street remains unresolved; the CBRM map and OSM spelling discrepancies are tracked separately.
+
 ## Street-name reconciliation against the CBRM map
 
 The 1:3,000 CBRM map and local parish records expose two OSM naming discrepancies:
