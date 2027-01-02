@@ -141,5 +141,6 @@ test('geographic mode does not permanently alter original baseline vegetation or
   assert.match(preview, /baselineGrassCount=grass\.count,baselineTuftVisible=tuft\.visible/);
   assert.match(preview, /grass\.count=baselineGrassCount;tuft\.visible=baselineTuftVisible/);
   assert.match(preview, /grass\.count=Math\.min\(baselineGrassCount,24000\);tuft\.visible=true;weather\(si\)/);
-  assert.match(preview, /geoBaselineDecorGroup\.position\.set\(0,0,0\);weather\(si\)/);
+  assert.match(preview, /geoBaselineDecorGroup\.position\.set\(0,0,0\)/);
+  assert.match(preview, /geoMode=false;[\s\S]{0,240}weather\(si\)/);
 });
