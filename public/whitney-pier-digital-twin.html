@@ -229,7 +229,7 @@ const GEO_INITIAL_YAW=0.5190279297667261;
 const geoTraffic=[],geoBuildings=[];
 const geoGroup=new T.Group();geoGroup.visible=false;S.add(geoGroup);
 const geoPreserved=new Set([C,sky,hemi,sun,sun.target,rain]);
-const geoLegacyWorldObjects=S.children.filter(o=>!geoPreserved.has(o));
+const geoLegacyWorldObjects=S.children.filter(o=>!geoPreserved.has(o)&&o!==geoGroup);
 let geoBounds=null,geoWorldReady=false,geoBaselineTransform=null;
 const geoLocal=p=>({x:(p.lon-GEO_ORIGIN.lon)*111320*Math.cos(GEO_ORIGIN.lat*Math.PI/180),z:-(p.lat-GEO_ORIGIN.lat)*110540});
 const geoClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
