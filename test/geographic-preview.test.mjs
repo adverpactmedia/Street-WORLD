@@ -87,3 +87,10 @@ test('map tile failures do not prevent the 3D scene from starting', () => {
   assert.match(preview, /try\{geoInitMap\(\)\}catch\(error\)/);
   assert.match(preview, /setInterval\(\(\)=>\{try\{geoUpdateMap\(\)\}/);
 });
+
+test('procedural canvas textures call fillRect with all four required arguments', () => {
+  assert.match(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*2,1\+rand\(\)\*2\)/);
+  assert.match(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*3,1\+rand\(\)\*3\)/);
+  assert.doesNotMatch(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*2\)/);
+  assert.doesNotMatch(preview, /x\.fillRect\(rand\(\)\*256,rand\(\)\*256,1\+rand\(\)\*3\)/);
+});
