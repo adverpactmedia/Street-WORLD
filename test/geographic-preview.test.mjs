@@ -35,7 +35,7 @@ test('geographic world uses textured roads, estimated sidewalks and shared detai
   assert.match(preview, /geoRoadMaterials.sidewalk/);
   assert.match(preview, /geoRoadMaterials.marking/);
   assert.match(preview, /const geoBuildingMaterials=geoBuildingPalette.map/);
-  assert.match(preview, /geoBuildingMaterials[paletteIndex]/);
+  assert.match(preview, /geoBuildingMaterials\[paletteIndex\]/);
   assert.match(preview, /groundTexture.repeat.set/);
 });
 
@@ -51,6 +51,6 @@ test('original baseline time, weather and lighting controls remain in the geogra
   assert.match(preview, /const skies=/);
   assert.match(preview, /function weather/);
   assert.match(preview, /function light/);
-  assert.match(preview, /weather(1)/);
+  assert.match(preview, /weather\(1\)/);
   assert.match(preview, /const geoLegacyWorldObjects=/);
 });
