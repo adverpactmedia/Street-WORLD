@@ -86,32 +86,182 @@
       "osmId": 162491887,
       "source": "https://www.openstreetmap.org/way/162491887",
       "confidence": "high for mapped road identity; this is one segment, not the complete street"
+    },
+    {
+      "id": "gas-plus-site",
+      "name": "Canadian Tire Gas+ / GAS+ site",
+      "type": "fuel-site",
+      "osmType": "way",
+      "osmId": 1582520846,
+      "buildingOsmId": 1582520844,
+      "lat": 46.1534858665,
+      "lon": -60.1813043346,
+      "address": "610 Victoria Road",
+      "source": "https://www.openstreetmap.org/way/1582520846",
+      "secondarySource": "https://communityof.com/canada/ns/sydney/index.php",
+      "confidence": "high for mapped fuel-site polygon and associated building footprint; pump layout and facade details not surveyed"
+    },
+    {
+      "id": "henry-st-pub-building",
+      "name": "Henry St Pub building footprint",
+      "type": "building",
+      "osmType": "way",
+      "osmId": 585144720,
+      "lat": 46.1555889133,
+      "lon": -60.1827995001,
+      "address": "722 Victoria Road",
+      "source": "https://www.openstreetmap.org/way/585144720",
+      "confidence": "high for mapped footprint; facade, openings and height unverified"
+    },
+    {
+      "id": "discount-dollar-mural-building",
+      "name": "Discount Dollar Store / mural building",
+      "type": "building",
+      "osmType": "way",
+      "osmId": 585144752,
+      "lat": 46.1582120112,
+      "lon": -60.1851242388,
+      "address": "890 Victoria Road",
+      "source": "https://www.openstreetmap.org/way/585144752",
+      "secondarySource": "https://nova0000scotia.blogspot.com/2015/11/springhill-mining-disaster-big-one.html",
+      "confidence": "high for mapped store footprint; historical report places mural on store exterior; exact facade and current mural condition unverified"
+    },
+    {
+      "id": "victoria-road-overpass",
+      "name": "Victoria Road bridge segment / NS-28",
+      "type": "road-bridge",
+      "osmType": "way",
+      "osmId": 162492894,
+      "lat": 46.1508574,
+      "lon": -60.1815021,
+      "source": "https://www.openstreetmap.org/way/162492894",
+      "attributes": {
+        "bridge": "yes",
+        "layer": "1",
+        "maxheight": "4.1",
+        "ref": "NS 28"
+      },
+      "confidence": "high for OSM bridge-tagged road segment; railway crossing geometry, deck profile and vertical clearance require independent DEM/orthophoto confirmation"
     }
   ],
   "unresolvedLandmarks": [
     {
-      "id": "gas-plus",
-      "name": "GAS+ station",
+      "id": "mural-facade",
+      "name": "Exact mural wall and current mural condition",
       "required": true,
-      "status": "not georeferenced; do not place procedurally until its exact property/footprint is confirmed"
+      "status": "building footprint georeferenced; facade side and present-day mural status not yet confirmed"
     },
     {
-      "id": "mural",
-      "name": "Victoria Road mural",
+      "id": "overpass-elevation",
+      "name": "Overpass deck profile and rail clearance",
       "required": true,
-      "status": "not georeferenced; needs a street-view/photo reference and facade assignment"
-    },
-    {
-      "id": "rail-overpass",
-      "name": "Railway overpass",
-      "required": true,
-      "status": "not yet tied to an OSM structure geometry and elevation"
+      "status": "bridge-tagged road way identified; elevation profile and rail crossing relationship not yet independently verified"
     },
     {
       "id": "whitney-pier-welcome-signs",
       "name": "Whitney Pier welcome signs",
       "required": true,
-      "status": "not georeferenced; needs photo and direction-of-travel evidence"
+      "status": "not georeferenced; 2013 tourism assessment reported no gateway sign observed, but current sign status is unknown"
+    },
+    {
+      "id": "tree-inventory",
+      "name": "Street trees and planting locations",
+      "required": true,
+      "status": "no natural=tree nodes returned in the OSM extract; inventory requires orthophoto and street-level imagery"
+    },
+    {
+      "id": "power-pole-completeness",
+      "name": "Complete utility pole and overhead-wire inventory",
+      "required": true,
+      "status": "two power ways and three pole nodes mapped; coverage is incomplete and requires image verification"
     }
-  ]
+  ],
+  "dataCoverage": {
+    "retrievedAt": "2027-01-02T00:48:48Z",
+    "source": "OpenStreetMap Overpass API; ODbL-1.0",
+    "queryBounds": {
+      "south": 46.1475,
+      "north": 46.163,
+      "west": -60.193,
+      "east": -60.176
+    },
+    "counts": {
+      "elements": 1220,
+      "roadSegments": 262,
+      "uniqueNamedRoads": 60,
+      "buildingFootprints": 939,
+      "closedBuildingFootprints": 939,
+      "buildingMultipolygonRelations": 0,
+      "railwayWays": 12,
+      "powerWays": 2,
+      "powerPoles": 3,
+      "mappedTreeNodes": 0,
+      "buildingsWithHeight": 0,
+      "buildingsWithLevels": 0,
+      "buildingsWithMaterial": 0
+    },
+    "namedRoads": [
+      "April Terrace",
+      "Bay Street",
+      "Breton Street",
+      "Brooks Street",
+      "Brow Street",
+      "Bryan Street",
+      "Buller Street",
+      "Cameron Street",
+      "Carlin Street",
+      "Church Street",
+      "Crawford Crossing",
+      "Currys Lane",
+      "East Street",
+      "Ferris Street",
+      "Ferry Street",
+      "Ferry Street Connection",
+      "Fisher Street",
+      "Fitzgerald Place",
+      "Franklin Street",
+      "Frederick Street",
+      "French Street",
+      "French Street Extension",
+      "Furnace Street",
+      "Gatacre Street",
+      "Griffin Street",
+      "Gunn Street",
+      "Hankard Street",
+      "Harvard Street",
+      "Henry Street",
+      "Ironside Drive",
+      "James Street",
+      "Jameson Street",
+      "Kitchener Street",
+      "Laurier Street",
+      "Lingan Road",
+      "MacDonald Crescent",
+      "Maloney Street",
+      "May Terrace",
+      "Meadow Street",
+      "Middle Street",
+      "Mt Pleasant Street",
+      "Muggah Street",
+      "North Lateral Road",
+      "North Street",
+      "Railroad Street",
+      "Roberts Street",
+      "South Lateral Road",
+      "South Street",
+      "St Lawrence Street",
+      "Stable Drive",
+      "Summitt Street",
+      "Swan Street",
+      "Sydney Port Access Road",
+      "Tupper Street",
+      "Victoria Road",
+      "Wabana Court",
+      "Webster Street",
+      "Wesley Street",
+      "West Street",
+      "Whitney Pier Heritage Trail",
+      "William Street"
+    ]
+  }
 }
