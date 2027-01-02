@@ -28,6 +28,7 @@ This document records the confirmed product direction and the evidence state for
 |---|---|---|
 | OSM street network | Archived snapshot: 262 road ways, 60 unique named roads | Geographic preview builds mapped road geometry |
 | OSM buildings | Archived snapshot: 939 closed building footprints | Geographic preview extrudes footprints; absent heights use estimates |
+| OSM railways | Archived railway ways include the mapped Sydney Coal Railway crossing | Geographic preview now renders ballast, instanced sleepers and rails; sleeper spacing/rail height are visual estimates |
 | Building heights/materials | No mapped building heights or materials in the snapshot | Default height is an estimate, not surveyed |
 | Multipolygon building holes | Relations and inner rings are supported in the preview path | Requires visual acceptance against the actual neighbourhood |
 | GAS+ and Henry St Pub | OSM-backed anchor features | Geographic landmarks; baseline models remain part of the original scene |
@@ -46,9 +47,11 @@ This document records the confirmed product direction and the evidence state for
 - Two malformed Canvas `fillRect` calls in procedural texture generation were corrected to supply all four arguments.
 - Regression coverage was added for those calls.
 - The geographic preview now keeps the original baseline active by default after geographic data loads. The geographic world is an explicit switch, not an automatic replacement.
+- The baseline's original vegetation count and hidden tuft state are restored outside geographic mode; the mobile vegetation budget applies only in geographic mode.
+- A hold-to-run mobile control and Shift key use the confirmed movement speeds: walking 2.8 m/s, running 4.6 m/s, driving capped at 22 m/s.
 - The original baseline and root index files remain untouched.
 - Baseline-to-map player tracking uses a two-anchor approximate transform. It is not a survey-grade registration.
-- Latest browser acceptance is still outstanding. Passing Node tests and CI does not prove correct Android rendering, movement, collision, or visual alignment.
+- GitHub CI passed for the current branch head on Node 20 and Node 22. Latest browser acceptance is still outstanding. Passing Node tests and CI does not prove correct Android rendering, movement, collision, or visual alignment.
 
 ## Development order and acceptance gates
 
