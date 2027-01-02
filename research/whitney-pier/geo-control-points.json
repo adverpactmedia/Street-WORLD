@@ -139,9 +139,14 @@
         "bridge": "yes",
         "layer": "1",
         "maxheight": "4.1",
-        "ref": "NS 28"
+        "ref": "NS 28",
+        "crossingRailwayOsmId": 162493660,
+        "crossingPoint": {
+          "lat": 46.1513819,
+          "lon": -60.18157
+        }
       },
-      "confidence": "high for OSM bridge-tagged road segment; railway crossing geometry, deck profile and vertical clearance require independent DEM/orthophoto confirmation"
+      "confidence": "high for OSM bridge way intersecting mapped Sydney Coal Railway way 162493660; deck elevation profile and vertical clearance still require DEM/orthophoto verification"
     }
   ],
   "unresolvedLandmarks": [
@@ -155,7 +160,7 @@
       "id": "overpass-elevation",
       "name": "Overpass deck profile and rail clearance",
       "required": true,
-      "status": "bridge-tagged road way identified; elevation profile and rail crossing relationship not yet independently verified"
+      "status": "OSM geometry confirms Victoria Road bridge way 162492894 crosses Sydney Coal Railway way 162493660 near 46.1513819, -60.1815700; deck elevation and clearance profile still require DEM/orthophoto"
     },
     {
       "id": "whitney-pier-welcome-signs",
