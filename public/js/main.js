@@ -628,11 +628,20 @@ function loop(t) {
     if (active && (fwd || back)) {
       const speed = P.car ? CFG.DRIVE_SPEED : (keys.ShiftLeft || keys.ShiftRight || touchKeys.sprint ? CFG.RUN_SPEED : CFG.WALK_SPEED);
       currentMoveSpeed = speed * (back ? -1 : 1);
-      const next = offsetBy(P.lat, P.lon, back ? (P.heading + 180) % 360 : P.heading, speed * dt);
-      const radius = P.car ? 1.25 : 0.35;
-      if (world3d.canOccupy(next.lat, next.lon, radius) && (!P.car || world3d.isNearRoad(next.lat, next.lon, 7))) {
+      const travel = currentMoveSpeed * dt;
+      const travelBearing = back ? (P.heading + 180) % 360 : P.heading;
+      const radius = P.car ? 1.75 : 0.35;
+      // Substep fast vehicle movement so a frame cannot skip through a narrow building.
+      // Roads guide traffic; they do not fence the player in. Open yards and lawns remain drivable.
+      const steps = Math.max(1, Math.ceil(Math.abs(travel) / 0.55));
+      for (let step = 0; step < steps; step++) {
+        const next = offsetBy(P.lat, P.lon, travelBearing, travel / steps);
+        if (!world3d.canOccupy(next.lat, next.lon, radius)) {
+          currentMoveSpeed = 0;
+          break;
+        }
         P.lat = next.lat; P.lon = next.lon;
-      } else currentMoveSpeed = 0;
+      }
     } else currentMoveSpeed = 0;
     world3d.update(P.lat, P.lon);
     if (P.car) sfx.engine(Math.min(1, Math.abs(currentMoveSpeed) / CFG.DRIVE_SPEED));
