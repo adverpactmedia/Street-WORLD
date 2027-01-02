@@ -84,7 +84,7 @@ const data = await response.json();
 const roads=data.roads||[],buildings=data.buildings||[],relations=data.buildingRelations||[];
 const railways=data.railways||[],power=data.power||[],landmarks=data.landmarks||[];
 const names=[...new Set(roads.map(r=>r.name).filter(Boolean))].sort();
-const requiredRoads=['Victoria Road','Henry Street','Bay Street','Hankard Street','Laurier Street','Church Street','Jameson Street','Webster Street'];
+const requiredRoads=['Victoria Road','Henry Street','Bay Street','Hankard Street','Laurier Street','Church Street','Jameson Street','Webster Street','Galicia Street','Summit Street','Francis Street'];
 const missingRoads=requiredRoads.filter(name=>!names.includes(name));
 const buildingIds=new Set(buildings.map(x=>Number(x.id)));
 const landmarkIds=new Set(landmarks.map(x=>Number(x.id)));
