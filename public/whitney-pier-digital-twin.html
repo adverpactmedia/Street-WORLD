@@ -490,7 +490,27 @@ async function loadWhitneyGeoWorld(){
     geoUpdateTraffic(geoTraffic[geoTraffic.length-1],0);
    }
   }
+  // Reuse the baseline's procedural trees and grass, aligned to two mapped landmarks.
+  // This is decorative placement, not a surveyed vegetation inventory.
+  const geoBaselineDecorGroup=new T.Group();geoGroup.add(geoBaselineDecorGroup);
+  for(const o of [...trees,grass,tuft]){S.remove(o);geoBaselineDecorGroup.add(o)}
+  const baseGas={x:18,z:-108},basePub={x:15.5,z:-273};
+  const realGas=geoLocal({lat:46.15352456,lon:-60.18137014});
+  const realPub=geoLocal({lat:46.15550268,lon:-60.18272472});
+  const bv={x:basePub.x-baseGas.x,z:basePub.z-baseGas.z},rv={x:realPub.x-realGas.x,z:realPub.z-realGas.z};
+  const decorScale=Math.hypot(rv.x,rv.z)/Math.hypot(bv.x,bv.z);
+  const decorAngle=Math.atan2(rv.x,rv.z)-Math.atan2(bv.x,bv.z);
+  const ca=Math.cos(decorAngle),sa=Math.sin(decorAngle);
+  geoBaselineDecorGroup.scale.setScalar(decorScale);geoBaselineDecorGroup.rotation.y=decorAngle;
+  geoBaselineDecorGroup.position.set(
+   realGas.x-decorScale*(ca*baseGas.x+sa*baseGas.z),
+   0,
+   realGas.z-decorScale*(-sa*baseGas.x+ca*baseGas.z)
+  );
+  geoBaselineDecorGroup.userData={source:'baseline procedural vegetation',alignment:'approximate similarity transform using mapped Canadian Tire gas site and Henry St Pub',scale:decorScale,rotationDegrees:decorAngle*180/Math.PI};
   geoLegacyWorldObjects.forEach(o=>o.visible=false);
+  for(const o of geoBaselineDecorGroup.children)o.visible=true;
+  grass.count=Math.min(grass.count,24000);tuft.visible=true;
   traffic.length=0;people.forEach(p=>p.g.visible=false);puddles.visible=false;dust.visible=false;
   geoGroup.visible=true;geoMode=true;pos.set(0,7.7,0);yaw=GEO_INITIAL_YAW;mode.textContent='Walk';
   console.info('Whitney Pier OSM snapshot loaded',data.roads.length,'roads',data.buildings.length,'buildings',data.railways.length,'railway ways');
