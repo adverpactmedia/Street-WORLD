@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2027-01-02T00:53:54Z",
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "bbox": "46.1475,-60.1930,46.1630,-60.1760",
+  "counts": {
+    "elements": 1220,
+    "features": 1220,
+    "roads": 262,
+    "buildings": 939,
+    "buildingRelations": 0,
+    "railways": 12,
+    "powerWays": 2,
+    "powerPoles": 3,
+    "treeNodes": 0
+  },
+  "notes": [
+    "OSM building height and material tags absent in the extract.",
+    "OSM geometry is volunteered data, not a cadastral or survey dataset."
+  ]
+}
