@@ -80,6 +80,9 @@ test('archived OSM snapshot is source-attributed and has closed building footpri
   assert.equal(manifest.counts.buildings, 939);
   const buildings = snapshot.features.filter(f => f.properties.feature_class === 'building');
   assert.equal(buildings.length, 939);
+  const roadFeatures = snapshot.features.filter(f => f.properties.feature_class === 'road');
+  assert.equal(roadFeatures.length, 262);
+  assert.ok(roadFeatures.every(f => Array.isArray(f.properties.osm_nodes) && f.properties.osm_nodes.length >= 2));
   for (const feature of buildings) {
     assert.equal(feature.geometry.type, 'Polygon');
     const ring = feature.geometry.coordinates[0];
