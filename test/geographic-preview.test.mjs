@@ -136,3 +136,10 @@ test('confirmed on-foot movement speeds and mobile hold-to-run control are prese
   assert.match(preview, /speed\+gas\*9\*dt/);
   assert.match(preview, /,22\)/);
 });
+
+test('geographic mode does not permanently alter original baseline vegetation or weather', () => {
+  assert.match(preview, /baselineGrassCount=grass\.count,baselineTuftVisible=tuft\.visible/);
+  assert.match(preview, /grass\.count=baselineGrassCount;tuft\.visible=baselineTuftVisible/);
+  assert.match(preview, /grass\.count=Math\.min\(baselineGrassCount,24000\);tuft\.visible=true;weather\(si\)/);
+  assert.match(preview, /geoBaselineDecorGroup\.position\.set\(0,0,0\);weather\(si\)/);
+});
