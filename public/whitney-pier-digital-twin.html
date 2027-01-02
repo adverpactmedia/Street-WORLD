@@ -381,7 +381,7 @@ function geoBuildBuilding(b){
  for(const hole of holes){const path=new T.Path();path.moveTo(hole[0].x,-hole[0].z);for(let i=1;i<hole.length;i++)path.lineTo(hole[i].x,-hole[i].z);path.closePath();shape.holes.push(path)}
  const tags=b.tags||{},heightTag=parseFloat(b.height||tags.height),levels=parseFloat(b.levels||tags['building:levels']);
  const height=Number.isFinite(heightTag)&&heightTag>1?heightTag:(Number.isFinite(levels)&&levels>0?levels*3.1:6.2);
- const id=Number(b.id)||0,colour=geoBuildingPalette[Math.abs(id)%geoBuildingPalette.length];
+ const id=Number(b.id)||0,paletteIndex=Math.abs(id)%geoBuildingPalette.length,colour=geoBuildingPalette[paletteIndex];
  const geometry=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:1});
  geometry.rotateX(-Math.PI/2);
  const mesh=new T.Mesh(geometry,geoBuildingMaterials[paletteIndex]);mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
