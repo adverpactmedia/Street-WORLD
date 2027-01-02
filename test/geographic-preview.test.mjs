@@ -39,6 +39,12 @@ test('geographic world uses textured roads, estimated sidewalks and shared detai
   assert.match(preview, /groundTexture.repeat.set/);
 });
 
+test('Canadian Tire fuel site receives a mapped procedural canopy and pump detail layer', () => {
+  assert.match(preview, /function geoBuildGasStationDetail/);
+  assert.match(preview, /procedural reconstruction anchored to OSM fuel-site polygon/);
+  assert.match(preview, /geoBuildGasStationDetail\(data\)/);
+});
+
 test('baseline procedural vegetation is retained and aligned through mapped landmarks', () => {
   assert.match(preview, /geoBaselineDecorGroup/);
   assert.match(preview, /baseline procedural vegetation/);
