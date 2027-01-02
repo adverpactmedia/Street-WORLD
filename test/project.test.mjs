@@ -120,6 +120,7 @@ test('3D movement checks building obstruction and keeps vehicles near roads', ()
 
 test('canonical Victoria Road baseline includes drive and walk controls', () => {
   const baseline = read('Victoria Road, Whitney Pier.html');
+  assert.equal(read('public/index.html'), baseline, 'default route must serve the canonical baseline');
   assert.match(baseline, /id="mode"/);
   assert.match(baseline, /mode\.onclick=\(\)=>\{driving=!driving/);
   assert.match(baseline, /speed=T\.MathUtils\.clamp\(speed\+gas\*9\*dt,-5,22\)/);
