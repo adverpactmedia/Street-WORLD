@@ -80,7 +80,7 @@ function getWhitneySnapshotData() {
     if (geometry.type === 'LineString') {
       const points = snapshotPoints(geometry.coordinates);
       if (cls === 'road') roads.push({
-        id, osmType: p.osm_type || 'way', nodes: p.nodes || [], highway: tags.highway || '',
+        id, osmType: p.osm_type || 'way', nodes: p.osm_nodes || [], highway: tags.highway || '',
         name: tags.name || '', ref: tags.ref || '', width: tags.width || null, lanes: tags.lanes || null,
         surface: tags.surface || '', sidewalk: tags.sidewalk || '', oneway: tags.oneway || '',
         bridge: tags.bridge || '', layer: tags.layer || '', maxheight: tags.maxheight || '',
