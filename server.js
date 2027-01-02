@@ -87,7 +87,7 @@ function getWhitneySnapshotData() {
         tunnel: tags.tunnel || '', service: tags.service || '', tags, geometry: points,
       });
       if (cls === 'railway') railways.push({ id, osmType: p.osm_type || 'way', railway: tags.railway || '', name: tags.name || '', usage: tags.usage || '', tags, geometry: points });
-      if (cls === 'power-line') power.push({ id, osmType: p.osm_type || 'way', power: tags.power || '', name: tags.name || '', operator: tags.operator || '', voltage: tags.voltage || '', tags, geometry: points });
+      if (cls === 'power-line' || cls === 'power-substation') power.push({ id, osmType: p.osm_type || 'way', power: tags.power || '', name: tags.name || '', operator: tags.operator || '', voltage: tags.voltage || '', tags, geometry: points });
     }
     if (geometry.type === 'Polygon' && cls === 'building') {
       const rings = geometry.coordinates || [];
