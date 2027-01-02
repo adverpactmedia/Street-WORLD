@@ -67,3 +67,23 @@ test('original baseline time, weather and lighting controls remain in the geogra
   assert.match(preview, /weather\(1\)/);
   assert.match(preview, /const geoLegacyWorldObjects=/);
 });
+
+
+test('geographic preview reports startup progress and restores the playable baseline on failure', () => {
+  assert.match(preview, /id="startup-status"/);
+  assert.match(preview, /Loading archived Whitney Pier streets and buildings/);
+  assert.match(preview, /Original playable scene restored/);
+  assert.match(preview, /3D engine failed to load/);
+});
+
+test('geographic preview yields during large map construction and uses a downward driving view', () => {
+  assert.match(preview, /i%45===0\)await new Promise\(requestAnimationFrame\)/);
+  assert.match(preview, /i%60===0\)await new Promise\(requestAnimationFrame\)/);
+  assert.match(preview, /C\.rotation\.set\(-\.13,yaw,0\)/);
+  assert.match(preview, /R\.setPixelRatio\(Math\.min\(devicePixelRatio,1\.25\)\)/);
+});
+
+test('map tile failures do not prevent the 3D scene from starting', () => {
+  assert.match(preview, /try\{geoInitMap\(\)\}catch\(error\)/);
+  assert.match(preview, /setInterval\(\(\)=>\{try\{geoUpdateMap\(\)\}/);
+});
