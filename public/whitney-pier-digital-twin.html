@@ -237,7 +237,7 @@ const geoToLatLon=(x,z)=>({lat:GEO_ORIGIN.lat-z/110540,lon:GEO_ORIGIN.lon+x/(111
 const geoMapState={mini:null,full:null,miniPlayer:null,fullPlayer:null,waypoint:null,waypointLine:null,waypointLatLon:null,landmarks:[],lastMiniCenter:null};
 function geoBaselineToGeo(x,z){if(!geoBaselineTransform)return{x:0,z:0};const t=geoBaselineTransform,ca=Math.cos(t.angle),sa=Math.sin(t.angle);return{x:t.scale*(ca*x+sa*z)+t.tx,z:t.scale*(-sa*x+ca*z)+t.tz}}
 function geoGeoToBaseline(x,z){if(!geoBaselineTransform)return{x:2.4,z:120};const t=geoBaselineTransform,ca=Math.cos(t.angle),sa=Math.sin(t.angle),dx=(x-t.tx)/t.scale,dz=(z-t.tz)/t.scale;return{x:ca*dx-sa*dz,z:sa*dx+ca*dz}}
-function geoPlayerLatLon(){const p=geoMode?{x:pos.x,z:pos.z}:geoBaselineToGeo(pos.x,pos.z);return geoToLatLon(p.x,p.z)}
+function geoPlayerLatLon(){const p=geoMode?{x:pos.x,z:pos.z}:geoBaselineToGeo(pos.x+bend(pos.z),pos.z);return geoToLatLon(p.x,p.z)}
 function geoMapIcon(heading=0){return L.divIcon({className:'geo-player-icon',html:'<div class="geo-player-arrow" style="transform:rotate('+heading+'deg)"></div>',iconSize:[22,24],iconAnchor:[11,16]})}
 function geoInitMap(){
  if(!window.L)return;
@@ -552,7 +552,7 @@ function geoSetWorldMode(useGeo){
  if(useGeo===geoMode)return;
  speed=0;
  if(useGeo){
-  const mapped=geoBaselineToGeo(pos.x,pos.z);
+  const mapped=geoBaselineToGeo(pos.x+bend(pos.z),pos.z);
   geoLegacyWorldObjects.forEach(o=>o.visible=false);
   geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
   const t=geoBaselineTransform;geoBaselineDecorGroup.scale.setScalar(t.scale);geoBaselineDecorGroup.rotation.y=t.angle;geoBaselineDecorGroup.position.set(t.tx,0,t.tz);
@@ -565,7 +565,7 @@ function geoSetWorldMode(useGeo){
   geoLegacyWorldObjects.forEach(o=>o.visible=true);
   geoBaselineDecorGroup.visible=true;for(const o of geoBaselineDecorGroup.children)o.visible=true;
   geoBaselineDecorGroup.scale.set(1,1,1);geoBaselineDecorGroup.rotation.y=0;geoBaselineDecorGroup.position.set(0,0,0);
-  pos.set(baseline.x,7.7,baseline.z);yaw=0;R.shadowMap.enabled=true;
+  pos.set(baseline.x-bend(baseline.z),7.7,baseline.z);yaw=0;R.shadowMap.enabled=true;
   startupMessage('Original Victoria Road baseline restored · all original scene elements active.');
  }
  mode.textContent=driving?'Walk':'Drive';
