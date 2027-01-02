@@ -333,5 +333,13 @@
       "description": "1:3,000 aerial/property-boundary map for street-name and parcel cross-checking.",
       "status": "visual reference only; not georeferenced raster"
     }
-  ]
+  ],
+  "roadSnappedSpawn": {
+    "lat": 46.1551961,
+    "lon": -60.1827915,
+    "osmWayId": 162492933,
+    "offsetFromCenterlineMetres": 0.004,
+    "initialHeadingDegrees": 29.738109825045914,
+    "method": "nearest projected point on OSM way geometry"
+  }
 }
