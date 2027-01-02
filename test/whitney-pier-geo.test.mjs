@@ -134,6 +134,27 @@ test('server serves the archived Whitney Pier snapshot inside its geographic bou
   assert.ok(server.includes('snapshot: true'));
 });
 
+test('additive digital twin preview preserves the canonical baseline and its driving controls', () => {
+  const baseline = fs.readFileSync(path.join(root, 'Victoria Road, Whitney Pier.html'), 'utf8');
+  const index = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+  const preview = fs.readFileSync(path.join(root, 'public/whitney-pier-digital-twin.html'), 'utf8');
+  assert.equal(index, baseline);
+  assert.match(preview, /loadWhitneyGeoWorld\(\)/);
+  assert.match(preview, /fetch\('\/api\/roads/);
+  assert.match(preview, /geoBuildRoad/);
+  assert.match(preview, /geoBuildBuilding/);
+  assert.match(preview, /geoCanOccupy/);
+  assert.match(preview, /GAS\+/);
+  assert.match(preview, /HENRY ST PUB/);
+  assert.match(preview, /MURAL SITE/);
+  assert.match(preview, /el\.onpointerdown/);
+  assert.match(preview, /ArrowUp/);
+  const scriptStart = preview.lastIndexOf('<script>');
+  const scriptEnd = preview.indexOf('</script>', scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart);
+  assert.doesNotThrow(() => new Function(preview.slice(scriptStart + 8, scriptEnd)));
+});
+
 test('named landmark anchors have valid WGS84 coordinates and source identifiers', () => {
   for (const p of controls.anchors.filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon))) {
     assert.ok(p.lat >= -90 && p.lat <= 90, p.id);
