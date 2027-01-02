@@ -342,9 +342,11 @@ async function loadWhitneyGeoWorld(){
   geoBounds={minX:Math.min(corners[0].x,corners[1].x),maxX:Math.max(corners[0].x,corners[1].x),minZ:Math.min(corners[0].z,corners[1].z),maxZ:Math.max(corners[0].z,corners[1].z)};
   const ground=new T.Mesh(new T.PlaneGeometry(2200,2200),mat(0x77756d,{roughness:1,side:2}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;geoGroup.add(ground);
-  for(const road of data.roads)geoBuildRoad(road);
+  let roadBuildFailures=0,buildingBuildFailures=0;
+  for(const road of data.roads){try{geoBuildRoad(road)}catch(error){roadBuildFailures++;console.warn('skip invalid road geometry',road.id,error)}}
   const buildingFeatures=[...(data.buildings||[]),...(data.buildingRelations||[]).flatMap(r=>(r.outerRings||[]).map(ring=>({id:r.id,osmType:'relation',building:r.building,name:r.name,tags:r.tags,geometry:ring,innerRings:r.innerRings||[]})))];
-  for(const building of buildingFeatures)geoBuildBuilding(building);
+  for(const building of buildingFeatures){try{geoBuildBuilding(building)}catch(error){buildingBuildFailures++;console.warn('skip invalid building geometry',building.id,error)}}
+  if(geoBuildings.length<800||roadBuildFailures>10||buildingBuildFailures>40)throw new Error('geographic geometry integrity threshold not met');
   const landmarkDefs=[[1582520846,'GAS+'],[585144720,'HENRY ST PUB'],[585144752,'MURAL SITE']];
   for(const def of landmarkDefs){
    const landmark=(data.landmarks||[]).find(x=>Number(x.id)===def[0]);
@@ -356,7 +358,7 @@ async function loadWhitneyGeoWorld(){
   for(const pole of poles){const p=geoLocal(pole.geometry[0]);const mesh=new T.Mesh(new T.CylinderGeometry(.09,.15,8,7),poleMat);mesh.position.set(p.x,4,p.z);mesh.castShadow=true;geoGroup.add(mesh);mesh.userData={source:'OSM pole node',osmId:pole.id,heightSource:'estimated 8m'};}
   const powerLine=(data.power||[]).filter(x=>x.power==='line'||x.power==='minor_line');
   for(const line of powerLine){const points=(line.geometry||[]).map(p=>{const q=geoLocal(p);return new T.Vector3(q.x,8.5,q.z)});if(points.length>1){const g=new T.BufferGeometry().setFromPoints(points);const mesh=new T.Line(g,new T.LineBasicMaterial({color:0x262626}));geoGroup.add(mesh);mesh.userData={source:'OSM power way',osmId:line.id,heightSource:'estimated 8.5m'};}}
-  geoGroup.userData={source:data.source,license:data.license,osmTimestamp:data.osmTimestamp,snapshot:true,roads:data.roads.length,buildings:buildingFeatures.length,railways:data.railways||[],power:data.power||[],bridgeWayId:162492894,bridgeRailwayWayId:162493660,buildingHeightEvidence:'absent; 6.2m default estimates used'};
+  geoGroup.userData={source:data.source,license:data.license,osmTimestamp:data.osmTimestamp,snapshot:true,roads:data.roads.length,roadBuildFailures,buildings:geoBuildings.length,buildingBuildFailures,railways:data.railways||[],power:data.power||[],bridgeWayId:162492894,bridgeRailwayWayId:162493660,buildingHeightEvidence:'absent; 6.2m default estimates used'};
   const victoria=data.roads.find(x=>Number(x.id)===162492933);
   if(victoria&&victoria.geometry&&victoria.geometry.length>2){
    const points=victoria.geometry.map(geoLocal),total=geoPathLength(points);
